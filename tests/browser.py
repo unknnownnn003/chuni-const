@@ -227,6 +227,25 @@ def exercise(url):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not errors, errors
             assert not history_requests, history_requests
+            assert page.locator("#coverage").inner_text() == "日服 · MATE"
+            assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-09"
+            page.locator("#filters").click()
+            page.locator("#ver").select_option(label="MATE")
+            page.locator("#q").fill("星界のプレアデス")
+            page.locator('#diff [data-d="ULT"]').click()
+            assert page.locator(".cell").inner_text() == "15.6"
+            assert "标级 15+" in page.locator(".cell").get_attribute("title")
+            page.locator("#q").fill("シル・ヴ・プレジデント")
+            assert page.locator(".cell").inner_text() == "14.5"
+            page.locator("#q").fill("Aleph-0")
+            page.locator('#diff [data-d="WE"]').click()
+            assert page.locator(".cell").inner_text() == "両★3"
+            assert page.locator(".score-link").get_attribute("href") == (
+                "https://sdvx.in/chunithm/_/viewer.php?id=317&diff=we"
+            )
+            page.wait_for_function("document.querySelector('.song img.cover').naturalWidth > 0")
+            page.locator("#reset").click()
+            page.locator("#filters").click()
             out = ROOT / "test-results"
             out.mkdir(exist_ok=True)
             page.screenshot(path=str(out / f"{width}.png"))
