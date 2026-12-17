@@ -342,6 +342,9 @@ async function init() {
       .catch(() => ({})),
   ]);
   db = catalog;
+  const [latest, , lastDay] = db.versions.at(-1);
+  $("coverage").textContent = `日服 · ${latest}`;
+  $("coverage").title = `收录至 ${lastDay}`;
   for (const s of db.songs) {
     s.sdvx = sdvxLinks[s.id];
     s.search = norm([s.title, s.artist, s.num, ...s.aliases].join("\n"));

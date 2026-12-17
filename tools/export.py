@@ -18,6 +18,12 @@ def write_pack(path, data):
     return name
 
 
+def write_jacket(source, target):
+    with Image.open(source) as image:
+        image.thumbnail((208, 208))
+        image.convert("RGB").save(target, "WEBP", quality=76, method=4)
+
+
 def genres(tree):
     if isinstance(tree, list):
         if len(tree) == 2 and tree[0] == "str" and isinstance(tree[1], str):
@@ -206,9 +212,7 @@ def export(db, roots, out):
             continue
         if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
             raise ValueError(source)
-        with Image.open(source) as im:
-            im.thumbnail((208, 208))
-            im.convert("RGB").save(target, "WEBP", quality=76, method=4)
+        write_jacket(source, target)
     groups = defaultdict(dict)
     ordered = sorted(songs.values(), key=lambda s: (s["num"], s["id"]))
     rank = ["BAS", "ADV", "EXP", "MAS", "ULT", "WE"]
