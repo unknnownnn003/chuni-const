@@ -160,15 +160,22 @@ def build():
     for stale in [
         *out.glob("style-*.css"),
         *out.glob("app-*.js"),
+        *out.glob("dates-*.js"),
         *(out / "data").glob("catalog-*.json*"),
         *(out / "data").glob("history*.json.gz"),
     ]:
         stale.unlink(missing_ok=True)
     html = (SITE / "index.html").read_text("utf-8-sig")
-    for filename in ["style.css", "app.js"]:
+    names = {}
+    for filename in ["style.css", "dates.js", "app.js"]:
         source = SITE / filename
-        name = f"{source.stem}-{hashlib.sha256(source.read_bytes()).hexdigest()[:12]}{source.suffix}"
-        shutil.copyfile(source, out / name)
+        content = source.read_bytes()
+        if filename == "app.js":
+            assert content.count(b'"./dates.js"') == 1
+            content = content.replace(b'"./dates.js"', f'"./{names["dates.js"]}"'.encode())
+        name = f"{source.stem}-{hashlib.sha256(content).hexdigest()[:12]}{source.suffix}"
+        (out / name).write_bytes(content)
+        names[filename] = name
         html = html.replace(f'"{filename}"', f'"{name}"')
     for dirname in ["assets", "data"]:
         shutil.copytree(SITE / dirname, out / dirname, dirs_exist_ok=True)

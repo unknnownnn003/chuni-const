@@ -29,15 +29,22 @@
           <img src="assets/mark.svg" alt="" width="26" height="26" />
           <span>CHUNITHM <em>CONSTANT ARCHIVE</em></span>
         </b>
-        <h1 id="libTitle">
-          <svg class="gridicon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.3" fill="currentColor" />
-            <rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.3" fill="currentColor" opacity=".72" />
-            <rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.3" fill="currentColor" opacity=".72" />
-            <rect x="11.3" y="11.3" width="6.2" height="6.2" rx="1.3" fill="currentColor" opacity=".4" />
-          </svg>
-          <span>谱面矩阵</span>
-        </h1>
+        <h1 id="libTitle" class="sr-only">谱面矩阵</h1>
+        <div class="view-switch" id="viewSwitch" role="group" aria-label="展示方式">
+          <button type="button" data-view="matrix" aria-pressed="true" title="按版本对照每张谱面的定数">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z" fill="currentColor" />
+            </svg>
+            <span><i>谱面</i>矩阵</span>
+          </button>
+          <button type="button" data-view="date" aria-pressed="false" title="按日期查看每一天的变动">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M5 2v16M9 5h8M9 10h6M9 15h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M5 3.2v3.6M5 8.2v3.6M5 13.2v3.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            </svg>
+            <span>日期<i>脉络</i></span>
+          </button>
+        </div>
         <div class="era-jumps" id="eraJumps" role="group" aria-label="年代快速定位">
           <button type="button" data-era="0" aria-pressed="true" title="定位至初代 CHUNITHM (2015)">初代 '15</button>
           <button type="button" data-era="12" aria-pressed="false" title="定位至 CHUNITHM NEW 定数改定 (2021 · Lv.15上限 / .5+基准)">NEW '21</button>
@@ -89,7 +96,7 @@
               <span>筛选</span>
               <b id="filterBadge" class="filter-badge" hidden>0</b>
             </button>
-            <label class="sort">
+            <label class="sort only-matrix">
               <span>排序</span>
               <select id="sort">
                 <option value="id">默认排序</option>
@@ -152,7 +159,7 @@
                 placeholder="不限"
               />
             </label>
-            <label>
+            <label class="only-matrix">
               定数变动
               <select id="deltaKind">
                 <option value="">全部谱面</option>
@@ -162,7 +169,7 @@
                 <option value="down">存在下调 (▼ 降格)</option>
               </select>
             </label>
-            <label class="version-toggle">
+            <label class="version-toggle only-matrix">
               <input type="checkbox" id="hideEmptyVersions" role="switch" />
               忽略未实装版本
             </label>
@@ -175,7 +182,7 @@
                 <span id="count" role="status">载入中…</span>
                 <button type="button" id="quickReset" class="quick-reset" hidden>清除筛选 ×</button>
               </div>
-              <span class="legend" aria-label="图例说明">
+              <span class="legend only-matrix" aria-label="图例说明">
                 <span><b class="up">▲</b> 上调</span>
                 <span><b class="down">▼</b> 下调</span>
                 <span><b class="first-swatch">初出</b> 新收录</span>
@@ -187,7 +194,41 @@
             </div>
           </div>
         </form>
-        <div class="matrix-stage" id="matrixStage">
+        <div class="date-stage only-date" id="dateStage">
+          <div
+            id="dayRail"
+            class="day-rail"
+            role="slider"
+            tabindex="0"
+            aria-orientation="vertical"
+            aria-label="变动密度时间轴"
+            aria-valuemin="0"
+            aria-valuemax="0"
+            aria-valuenow="0"
+          >
+            <div class="rail-plot" aria-hidden="true">
+              <div id="railScale" class="rail-scale"></div>
+              <div id="railBars" class="rail-bars"></div>
+              <div id="railMark" class="rail-mark" hidden></div>
+            </div>
+            <div id="railTip" class="rail-tip" aria-hidden="true" hidden></div>
+          </div>
+          <div class="days-pane">
+            <div class="days-bar">
+              <select id="kind" aria-label="变动类型"></select>
+              <button type="button" id="dateOrder" title="最新在前，点击切换">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>最新在前</span>
+              </button>
+            </div>
+            <nav id="dayList" class="day-list" aria-label="日期"></nav>
+            <article id="dayDetail" class="day-detail" aria-label="当日变动" hidden></article>
+          </div>
+          <div id="dayFeed" class="day-feed" tabindex="0" role="region" aria-label="每日变动"></div>
+        </div>
+        <div class="matrix-stage only-matrix" id="matrixStage">
           <div id="viewport" tabindex="0" role="region" aria-labelledby="libTitle" aria-describedby="matrixHint">
             <div id="matrix">
               <div id="head"></div>
@@ -211,7 +252,7 @@
           </div>
           <div id="vPreview" class="v-preview" aria-hidden="true" hidden></div>
         </div>
-        <div class="foot" id="footBar">
+        <div class="foot only-matrix" id="footBar">
           <div class="foot-left">
             <span id="matrixHint">拖动浏览<span class="hint-desktop"> · 右侧索引条快速定位 · Shift+滚轮横移</span> · 点格查详情 · 双指<span class="hint-desktop">/Ctrl+滚轮</span>缩放</span>
             <div id="cellInspector" class="cell-inspector" hidden></div>

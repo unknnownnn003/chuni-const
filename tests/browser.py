@@ -43,6 +43,219 @@ def check_touch(page, viewport):
     session.detach()
 
 
+def check_date_log(page):
+    """The same archive by day: density rail, list of days and feed stay in step."""
+    narrow = page.viewport_size["width"] <= 760
+    count = page.locator("#count")
+    rows = page.locator(".day-row")
+    # The current day: a section of the feed, or below its row on narrow screens.
+    detail = page.locator("#dayDetail" if narrow else ".day.current")
+    current = page.locator(".day-row[aria-current]")
+    rail = page.locator("#dayRail")
+    feed = page.locator("#dayFeed")
+
+    def today():
+        assert current.count() == 1
+        day = current.get_attribute("data-day")
+        assert rail.get_attribute("aria-valuetext").startswith(day)
+        if not narrow:
+            assert detail.get_attribute("data-day") == day
+        return day
+
+    def feed_offset():
+        return detail.evaluate(
+            "d => d.getBoundingClientRect().top - d.closest('#dayFeed').getBoundingClientRect().top")
+
+    def listed():
+        return rows.evaluate_all("rs => rs.map(r => r.dataset.day)")
+
+    def group(kind):
+        return detail.locator(f'.kind[data-kind="{kind}"]')
+
+    def close_dossier():
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => !document.querySelector('dialog').open")
+
+    page.locator("#viewport").evaluate("v => v.scrollTo(200, 3000)")
+    page.locator('#viewSwitch [data-view="date"]').click()
+    for hidden in ["#viewport", "#footBar", "#sort"]:
+        assert page.locator(hidden).is_hidden(), hidden
+    assert count.inner_text() == "313 个日期 · 5,883 条变动", count.inner_text()
+    assert "view=date" in page.url
+    assert rows.count() == 313 and page.locator(".ver-days").count() == 22
+    assert today() == listed()[0] == "2026-12-04"
+    kinds = page.locator("#kind option").all_inner_texts()
+    assert kinds == ["全部变动（5,883）", "新曲（2,314）", "新谱面（93）", "上调（1,674）", "下调（826）",
+                     "复活（21）", "删除（532）", "谱面修正（329）", "其他（94）"], kinds
+
+    # Months are written once, where they start, and on the open day.
+    months = page.locator(".day-row .month").evaluate_all(
+        "ms => ms.slice(0, 4).map(m => [m.textContent, getComputedStyle(m).opacity])")
+    assert months == [["2026 12月", "1"], ["2026 11月", "1"], ["2026 11月", "0"], ["2026 10月", "1"]], months
+
+    # One bar per day, longest for the busiest one, and the same direction as the list.
+    assert page.locator("#railBars i").count() == 313
+    assert page.locator("#railBars i.launch").count() == 22
+    bars = page.locator("#railBars i").evaluate_all(
+        "bs => bs.map(b => [parseFloat(b.style.top), parseFloat(b.style.width)])")
+    assert bars[0][0] > bars[-1][0] and max(bars, key=lambda b: b[1])[1] == 100
+
+    rows.nth(1).click()
+    assert today() == "2026-11-26"
+    assert detail.locator(".entry").count() == 12
+    assert "PEACE BREAKER" in detail.inner_text()
+    first = detail.locator(".entry").first
+    assert first.locator(".entry-side").inner_text().split() == ["MAS", "13.0", "ULT", "15.6"]
+    if narrow:
+        assert detail.evaluate("d => d.previousElementSibling.dataset.day") == "2026-11-26"
+        rows.nth(1).click()
+        assert detail.is_hidden()
+        rows.nth(1).click()
+        assert detail.is_visible()
+    else:
+        # The feed fills the width, and only days near the viewport have contents.
+        stage = page.locator("#dateStage").bounding_box()
+        box = feed.bounding_box()
+        assert abs(box["x"] + box["width"] - stage["x"] - stage["width"]) < 3
+        assert detail.bounding_box()["width"] > box["width"] - 110
+        assert page.locator(".day").count() == 313
+        assert page.locator(".day:not([data-pending])").count() < 40
+        page.wait_for_timeout(200)
+        assert abs(feed_offset()) < 3, feed_offset()
+        # Date, weekday and version share a baseline.
+        assert detail.locator(".day-head").evaluate("""head => {
+            const base = el => {
+                const mark = document.createElement('i');
+                mark.style.cssText = 'display:inline-block;width:1px;height:0';
+                el.append(mark);
+                const y = mark.getBoundingClientRect().bottom;
+                mark.remove();
+                return y;
+            };
+            const ys = ['time', 'small', 'p'].map(s => base(head.querySelector(s)));
+            return Math.max(...ys) - Math.min(...ys);
+        }""") < 1
+        # Scrolling the feed moves the list and the rail along.
+        feed.evaluate("f => f.scrollBy(0, 2500)")
+        page.wait_for_function("() => document.querySelector('.day.current').dataset.day < '2026-10-29'")
+        assert today() < "2026-10-29" and current.is_visible()
+        # The version logo stays in view beside its days, on a line that spans them.
+        assert page.locator(".ver-span").count() == 22
+        span = page.locator(".ver-span.current")
+        logo = span.locator(".ver-line img").bounding_box()
+        assert 0 <= logo["y"] - box["y"] < 20, (logo, box)
+        assert abs(span.locator(".ver-line").bounding_box()["height"] - span.bounding_box()["height"]) < 2
+        before = feed.evaluate("f => f.scrollTop")
+        page.wait_for_timeout(200)
+        assert abs(feed.evaluate("f => f.scrollTop") - before) < 400
+
+    # Arrow keys walk the axis, and the day is kept when the order changes.
+    page.locator('.day-row[data-day="2026-11-26"]').click()
+    current.focus()
+    page.keyboard.press("ArrowDown")
+    assert today() == "2026-11-01" and "暂时删除" in detail.inner_text()
+    assert page.evaluate("document.activeElement.dataset.day") == "2026-11-01"
+    page.keyboard.press("End")
+    page.wait_for_timeout(200)
+    assert today() == "2015-07-16"
+    page.keyboard.press("ArrowUp")
+    kept = today()
+    page.locator("#dateOrder").click()
+    assert today() == kept == listed()[1]
+    assert current.evaluate("""r => {
+        const row = r.getBoundingClientRect(), box = r.closest('#dayList').getBoundingClientRect();
+        return row.top >= box.top && row.bottom <= box.bottom;
+    }""")
+    page.locator("#dateOrder").click()
+
+    # The rail jumps to the nearest day, by pointer or keyboard.
+    box = page.locator("#railBars").bounding_box()
+    page.mouse.move(box["x"] + 20, box["y"] + box["height"] / 2)
+    assert page.locator("#railTip").inner_text()[:4] in ("2020", "2021")
+    page.mouse.down()
+    assert today()[:4] in ("2020", "2021"), today()
+    page.mouse.move(box["x"] + 20, box["y"] + box["height"] + 6, steps=4)
+    page.mouse.up()
+    assert today() == "2015-07-16"
+    rail.focus()
+    page.keyboard.press("Home")
+    assert today() == "2026-12-04"
+    page.mouse.move(700, 5)
+
+    # Era buttons land on launch days; long groups lead with the hardest charts and expand.
+    page.locator('#eraJumps [data-era="12"]').click()
+    assert today() == "2021-11-04"
+    page.wait_for_function("() => location.search.includes('day=2021-11-04')")
+    assert page.locator('#eraJumps [data-era="12"]').get_attribute("aria-pressed") == "true"
+    ups = group("up")
+    assert ups.locator(".entry").count() == 8
+    assert ups.locator(".entry").first.locator(".entry-side").inner_text().split() == [
+        "MAS", "14.1", "→", "15.4", "+1.3"]
+    ups.locator(".more").click()
+    assert ups.locator(".entry").count() == 737 and ups.locator(".more").count() == 0
+    detail.locator('[data-goto="gone"]').click()
+    assert group("gone").locator("h3").is_visible()
+    assert page.evaluate("document.activeElement.parentElement.dataset.kind") == "gone"
+    assert today() == "2021-11-04"
+
+    # Going back and forth keeps the matrix position and the day.
+    page.locator('#viewSwitch [data-view="matrix"]').click()
+    assert page.locator("#viewport").evaluate("v => v.scrollTop") == 3000
+    assert "view=" not in page.url and "day=" not in page.url
+    page.locator('#viewSwitch [data-view="date"]').click()
+    assert today() == "2021-11-04" and current.is_visible()
+
+    # A date query selects days; song queries, kinds and difficulty combine.
+    page.locator("#q").fill("2026-11")
+    assert listed() == ["2026-11-26", "2026-11-01"]
+    page.locator("#q").fill("#343")
+    assert listed() == ["2024-06-20", "2023-05-11", "2022-01-20", "2019-10-24", "2017-02-09"]
+    page.locator('.day-row[data-day="2023-05-11"]').click()
+    group("nr").locator(".entry").click()
+    page.wait_for_selector("dialog[open] .mini")
+    assert page.locator("#detail .tag-nr").inner_text() == "谱面修正 2023-05-11"
+    close_dossier()
+    page.wait_for_function("() => document.activeElement.matches('.entry')")
+    page.locator("#kind").select_option("down")
+    assert count.inner_text() == "1 个日期 · 1 条变动" and "kind=down" in page.url
+    assert today() == "2022-01-20"
+    entry = group("down").locator(".entry")
+    assert entry.locator(".entry-side").inner_text().split() == ["MAS", "11.6", "→", "11.4", "−0.2"]
+    assert entry.locator("small").inner_text() == "EXP 8.5→8.0"
+    page.locator('#diff [data-d="EXP"]').click()
+    assert entry.locator(".entry-side").inner_text().split() == ["EXP", "8.5", "→", "8.0", "−0.5"]
+    page.locator("#quickReset").click()
+    assert count.inner_text() == "313 个日期 · 5,883 条变动"
+    page.locator("#q").fill("no such song")
+    assert page.locator("#dayList .empty").is_visible()
+    assert page.locator(".entry:visible").count() == 0 and page.locator("#railBars i").count() == 0
+    assert rail.get_attribute("aria-valuetext") == "没有日期"
+
+    # Revisions known only to a version window say so; April Fools charts list each run.
+    page.locator("#q").fill("#8024")
+    page.locator("#kind").select_option("nr")
+    page.locator('.day-row[data-day="2017-08-24"]').click()
+    assert "只能确定在 2017-08-24～2018-03-07 之间" in detail.inner_text()
+    page.locator("#q").fill("#8321")
+    page.locator("#kind").select_option("")
+    assert today() == "2026-04-01" and "愚人节限时 2026-04-01～2026-05-13" in detail.inner_text()
+
+    # The view, kind, day and query survive a reload.
+    page.locator("#q").fill("2026")
+    page.locator("#q").fill("2026-11")
+    page.locator("#kind").select_option("gone")
+    assert today() == "2026-11-01"
+    page.locator("#kind").select_option("")
+    page.wait_for_function("() => location.search.includes('day=2026-11-01')")
+    page.reload(wait_until="networkidle")
+    assert today() == "2026-11-01" and listed() == ["2026-11-26", "2026-11-01"]
+    assert page.locator('#viewSwitch [data-view="date"]').get_attribute("aria-pressed") == "true"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#quickReset").click()
+    page.locator('#viewSwitch [data-view="matrix"]').click()
+    assert count.inner_text() == "2,316 首曲目 · 8,417 张谱面"
+
+
 def exercise(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -277,7 +490,35 @@ def exercise(url):
             page.locator(".song").first.click()
             page.wait_for_selector("dialog[open] .traj-svg")
             assert page.locator("dialog .traj-pt-label").count() >= 3
-            assert page.locator("dialog .traj-chains .traj-step").count() >= 4
+            # The curve and the list of numbers take turns.
+            plot, numbers = page.locator("dialog .traj-svg"), page.locator("dialog .traj-chains")
+            assert plot.is_visible() and numbers.is_hidden()
+            page.locator("dialog .traj-seg button", has_text="数字").click()
+            assert plot.is_hidden() and numbers.is_visible()
+            assert numbers.locator(".traj-step").count() >= 4
+            numbers.locator(".traj-step.step-up").first.click()
+            assert "2021-11-04" in page.locator(".traj-readout").inner_text()
+            # A chart copies as one line, whether selected by dragging or as a whole.
+            copied = """() => new Promise(done => {
+                document.addEventListener('copy', e => setTimeout(() => done(e.clipboardData.getData('text/plain'))),
+                                          {once: true, capture: true});
+                document.addEventListener('copy', e => done(e.clipboardData.getData('text/plain')), {once: true});
+                document.execCommand('copy');
+            })"""
+            row = numbers.locator(".traj-chain-row", has_text="MAS")
+            row.evaluate("r => getSelection().selectAllChildren(r)")
+            line = page.evaluate(copied)
+            assert line == "MAS CRYS 13.9 → CRYS+ ▼13.8 → NEW ▲14.7 → NEW+ ▲14.8 → VERSE ▲14.9", repr(line)
+            numbers.evaluate("n => getSelection().selectAllChildren(n)")
+            assert page.evaluate(copied).split("\n") == ["EXP CRYS 11.9", line]
+            page.evaluate("getSelection().removeAllRanges()")
+            page.locator("dialog .traj-seg button", has_text="曲线").click()
+            assert plot.is_visible() and numbers.is_hidden()
+            # Constants jump on a day: the line only runs level or straight up and down.
+            lines = page.locator("dialog .traj-line").evaluate_all("ps => ps.map(p => p.getAttribute('d'))")
+            assert lines and not any("L" in d for d in lines) and any(" V" in d for d in lines), lines
+            # The axis dates the changes.
+            assert "2021-11-04" in page.locator("dialog .traj-date").all_text_contents()
             traj_vb = page.locator("dialog .traj-svg").get_attribute("viewBox")
             assert traj_vb is not None
             vb_w = float(traj_vb.split()[2])
@@ -290,6 +531,13 @@ def exercise(url):
             page.keyboard.press("ArrowLeft")
             assert page.locator(".traj-readout").inner_text() != initial_readout
             # Clickable Notes Designer chip filters matrix and closes modal cleanly
+            # Designer credits are never cut off.
+            assert page.locator("dialog .nd-chip").evaluate_all(
+                "ns => ns.every(n => [n, n.querySelector('span')].every("
+                "e => e.scrollWidth <= e.clientWidth || getComputedStyle(e).overflow === 'visible'))")
+            assert page.locator("dialog .detailmeta").evaluate_all(
+                "cs => cs.every(c => [...c.querySelectorAll('.nd-chip')].every("
+                "n => n.getBoundingClientRect().right <= c.getBoundingClientRect().right))")
             page.locator("dialog .nd-chip").first.click()
             page.wait_for_function("!document.querySelector('dialog').open")
             assert page.locator("#q").input_value() != ""
@@ -346,7 +594,7 @@ def exercise(url):
             page.locator(".song").first.click()
             page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === 'Teriqma'")
             teriqma_ult = page.locator("dialog .detailmeta.ULT").inner_text()
-            assert "追加 2025-09-13" in teriqma_ult and "通常开放 2025-10-30" in teriqma_ult
+            assert "追加 2025-09-13" in teriqma_ult and "通常开放" not in teriqma_ult
             page.keyboard.press("Escape")
             page.wait_for_function("!document.querySelector('dialog').open")
 
@@ -375,7 +623,7 @@ def exercise(url):
             page.locator(".song").first.click()
             page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === 'GO'")
             go = page.locator("dialog").inner_text()
-            assert "2019-04-11" in go and "通常开放 2019-06-06" in go and "2021-11-04" in go and "#723" in go
+            assert "2019-04-11" in go and "2019-06-06" not in go and "2021-11-04" in go and "#723" in go
             assert "2019-10-24 删除" not in go
             page.keyboard.press("Escape")
             page.wait_for_function("!document.querySelector('dialog').open")
@@ -451,6 +699,16 @@ def exercise(url):
             zoom_button = page.locator("#zoomIn").bounding_box()
             assert zoom_button["y"] + zoom_button["height"] <= 390
             page.close()
+
+            dates = browser.new_page(
+                viewport={"width": width, "height": height}, has_touch=width < 760
+            )
+            errors = []
+            dates.on("pageerror", lambda error: errors.append(str(error)))
+            dates.goto(url, wait_until="networkidle")
+            check_date_log(dates)
+            dates.close()
+            assert not errors, errors
         browser.close()
 
 

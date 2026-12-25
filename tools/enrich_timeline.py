@@ -439,33 +439,6 @@ def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
                     ],
                 )
 
-    # 9. Apply general_open patches in history
-    go_by_song = defaultdict(list)
-    for item in patches["generalOpenPatches"]:
-        sid = item["songId"]
-        d = item["date"]
-        assert d <= cutoff, f"Post-cutoff general_open: {item}"
-        go_by_song[sid].append(item)
-        evs = get_events(sid)
-        vi = version_index_for_date(versions, d)
-        vname = versions[vi][0]
-        batch_prefix = "day" if item["evidence"] == "exact" else "inferred"
-        ensure_history_event(
-            evs,
-            [
-                item["diff"],
-                vname,
-                d,
-                d,
-                d,
-                "general_open",
-                "access",
-                None,
-                "standard",
-                f"{batch_prefix}:{d}",
-            ],
-        )
-
     # Package timestamps outside a version are build or rip dates: keep only the version window
     windows_by_name = {name: (start, end) for name, start, end in versions}
     for group in history_groups:
@@ -739,15 +712,6 @@ def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
                 cc_date = mid_new_cc[sid][d]
                 if cc_date != versions[12][1]:
                     milestones.append(["cc", cc_date, 12])
-
-            # General open / course->normal transitions
-            for go in go_by_song.get(sid, []):
-                if go["diff"] == d or (go["diff"] == "SONG" and d != "ULT"):
-                    go_vi = version_index_for_date(versions, go["date"])
-                    row = ["go", go["date"], go_vi]
-                    if go["evidence"] != "exact":
-                        row.extend([None, "i"])
-                    milestones.append(row)
 
             # Genuine notation revisions (skip if on exact chart debut date)
             for nr_date, nr_vi, nr_ev in nr_by_diff.get(d, []):

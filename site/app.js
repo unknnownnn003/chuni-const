@@ -1,3 +1,5 @@
+import { createDateView } from "./dates.js";
+
 const $ = (id) => document.getElementById(id);
 const escape = (value) =>
   String(value ?? "").replace(
@@ -102,7 +104,33 @@ let db,
   activeRowKey = "",
   explicitEra = null,
   explicitTargetLeft = null,
-  trajResizeObserver = null;
+  trajResizeObserver = null,
+  view = "matrix",
+  dayTimer = 0,
+  openedEntry = null; // Date-log entry the dossier was opened from
+const rendered = {}; // Per view: the filter state it was last drawn for, and its count
+
+const dateView = createDateView({
+  $,
+  escape,
+  norm,
+  format,
+  formatConst,
+  formatDelta,
+  value,
+  cover,
+  verIndexOfDate,
+  constDate,
+  shortVer: (name) => SHORT_VER[name] || name,
+  openSong,
+  onDay(vi) {
+    if (view !== "date") return;
+    markEra(eraOf(vi));
+    // Holding an arrow key would otherwise exceed the browser's limit on URL updates.
+    clearTimeout(dayTimer);
+    dayTimer = setTimeout(syncUrlState, 250);
+  },
+});
 
 function clearExplicitEra() {
   explicitEra = null;
@@ -166,8 +194,13 @@ function verIndexOfDate(day) {
   return d < db.versions[0][1] ? 0 : db.versions.length - 1;
 }
 
-function constChangeDate(c, vi) {
-  return c.ccDates?.get(vi) || db.versions[vi][1];
+/** The day a chart took on the constant it has in this version. */
+function constDate(c, vi) {
+  if (vi === c.first && c.debutVer === vi) return c.debutDate;
+  const day = c.ccDates?.get(vi) || db.versions[vi][1];
+  const back = c.eventsByVer?.get(vi)?.find((ev) => ev[0] === "rs")?.[1];
+  // A chart that returned during the version had no constant before that day.
+  return back > day && c.timeline[vi - 1]?.[0] !== "present" ? back : day;
 }
 
 function aprilFoolsWindowInVer(s, vi) {
@@ -221,7 +254,6 @@ function formatMilestoneNote(ev) {
   const dText = rawDate.includes("..") ? rawDate.replace("..", "～") : rawDate;
   const tag =
     evFlag === "i" ? "（推断）" : evFlag === "w" ? "（版本区间）" : "";
-  if (kind === "go") return `通常开放 ${dText}${tag}`;
   if (kind === "cm")
     return `课程 / 段位可玩 ${dText}${evFlag === "i" ? "（起始日推断）" : ""}`;
   if (kind === "nr") return `谱面修正 ${dText}${tag}`;
@@ -298,7 +330,7 @@ function buildCellHint(s, c, i) {
       prev[0] === i - 1
         ? `前版 ${formatConst(prev[1])}`
         : `前次 ${SHORT_VER[db.versions[prev[0]][0]] || db.versions[prev[0]][0]} ${formatConst(prev[1])}`;
-    const ccDate = constChangeDate(c, i);
+    const ccDate = constDate(c, i);
     deltaNote = `${delta > 0 ? "▲ " : "▼ "}${formatDelta(delta)}（${prevRef} · ${ccDate}）`;
   } else if (flag === "first" || flag === "released") {
     if (afWin) {
@@ -363,11 +395,11 @@ function countActiveDrawerFilters() {
     "displayLevel",
     "min",
     "max",
-    "deltaKind",
+    ...(view === "matrix" ? ["deltaKind"] : []),
   ]) {
     if ($(id).value !== "") c++;
   }
-  if ($("hideEmptyVersions").checked) c++;
+  if (view === "matrix" && $("hideEmptyVersions").checked) c++;
   return c;
 }
 
@@ -378,7 +410,7 @@ function syncFilterChrome() {
     drawerCount > 0 ||
     hasQuery ||
     difficulty !== "" ||
-    $("sort").value !== "id";
+    (view === "matrix" ? $("sort").value !== "id" : dateView.kind !== "");
 
   $("clearSearch").hidden = !hasQuery;
   $("searchKbd").hidden = hasQuery;
@@ -395,6 +427,9 @@ function syncFilterChrome() {
 function syncUrlState() {
   if (!db) return;
   const params = new URLSearchParams();
+  if (view === "date") params.set("view", "date");
+  if (dateView.kind) params.set("kind", dateView.kind);
+  if (view === "date" && dateView.day) params.set("day", dateView.day);
   const q = $("q").value.trim();
   if (q) params.set("q", q);
   if (difficulty) params.set("d", difficulty);
@@ -422,6 +457,9 @@ function syncUrlState() {
 function restoreUrlState() {
   const params = new URLSearchParams(location.search);
   if (!params.size) return false;
+  dateView.kind = params.get("kind") || "";
+  dateView.day = params.get("day") || "";
+  if (params.get("view") === "date") showView("date");
   if (params.has("q")) $("q").value = params.get("q");
   if (
     params.has("sort") &&
@@ -497,6 +535,66 @@ function versionMatchesValueFilters(
   return true;
 }
 
+/** Filter controls that both views read. */
+function filterState() {
+  const ids = ["q", "ver", "genre", "availability", "displayLevel", "min", "max"];
+  if (view === "matrix") ids.push("deltaKind", "sort");
+  const values = ids.map((id) => $(id).value);
+  const own = view === "matrix" ? $("hideEmptyVersions").checked : dateView.kind;
+  return JSON.stringify([difficulty, own, ...values]);
+}
+
+function songPasses(s) {
+  const category = $("genre").value,
+    availability = $("availability").value;
+  if (category && !s.genres.includes(category)) return false;
+  if (availability === "active") return s.isActive;
+  if (availability === "latestNew") return s.isLatestNew;
+  if (availability === "archived")
+    return !(s.isActive || s.tutorial || s.firstVer === -1);
+  return true;
+}
+
+function showCount(text) {
+  $("count").textContent = text;
+  rendered[view] = { state: filterState(), text };
+  syncFilterChrome();
+  syncUrlState();
+}
+
+function showView(next) {
+  view = next;
+  document.body.dataset.view = view;
+  $("libTitle").textContent = view === "date" ? "日期脉络" : "谱面矩阵";
+  for (const btn of $("viewSwitch").children) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.view === view));
+  }
+}
+
+function scrollers() {
+  return view === "date" ? [$("dayList"), $("dayFeed")] : [table];
+}
+
+function switchView(next) {
+  if (next === view || !db) return;
+  cancelInertia();
+  clearCellInspector(true);
+  if (rendered[view]) {
+    rendered[view].scroll = scrollers().map((el) => [el.scrollLeft, el.scrollTop]);
+  }
+  showView(next);
+  // Keep the scroll position unless the filters changed in the other view.
+  if (rendered[view]?.state === filterState()) {
+    const { text, scroll } = rendered[view];
+    scrollers().forEach((el, i) => el.scrollTo(...scroll[i]));
+    showCount(text);
+    if (view === "date") dateView.refreshEra();
+    else updateScrubberAndEra();
+  } else {
+    update();
+  }
+}
+
 function update({ resetX = false } = {}) {
   if (!db) return;
   cancelInertia();
@@ -522,11 +620,26 @@ function update({ resetX = false } = {}) {
     ? Number(rawQuery.slice(1))
     : null;
 
-  const category = $("genre").value,
-    availability = $("availability").value,
-    dispLvl = $("displayLevel").value,
+  const dispLvl = $("displayLevel").value,
     deltaKind = $("deltaKind").value,
     sort = $("sort").value;
+
+  const rangeNote = swappedRange ? ` · 区间 ${rawHi}–${rawLo}` : "";
+
+  if (view === "date") {
+    const text = dateView.render({
+      rawQuery,
+      exactNum: exactNumQuery,
+      vi,
+      difficulty,
+      dispLvl,
+      loNum,
+      hiNum,
+      songFilter: songPasses,
+    });
+    showCount(text + rangeNote);
+    return;
+  }
 
   const hasCellConstraint =
     dispLvl !== "" || loNum != null || hiNum != null || deltaKind !== "";
@@ -534,14 +647,7 @@ function update({ resetX = false } = {}) {
   groups = [];
   for (const s of db.songs) {
     const tutorial = s.tutorial;
-    if (category && !s.genres.includes(category)) continue;
-    if (availability === "active" && !s.isActive) continue;
-    if (availability === "latestNew" && !s.isLatestNew) continue;
-    if (
-      availability === "archived" &&
-      (s.isActive || tutorial || s.firstVer === -1)
-    )
-      continue;
+    if (!songPasses(s)) continue;
 
     const match =
       exactNumQuery != null
@@ -567,7 +673,7 @@ function update({ resetX = false } = {}) {
         !match ||
         difficulty ||
         hasCellConstraint ||
-        availability !== "" ||
+        $("availability").value !== "" ||
         vi !== "")
     )
       continue;
@@ -679,13 +785,11 @@ function update({ resetX = false } = {}) {
       })
       .join("");
 
-  $("count").textContent =
+  showCount(
     `${format(groups.length)} 首曲目 · ${format(n)} 张谱面` +
-    (swappedRange ? ` · 区间 ${rawHi}–${rawLo}` : "") +
-    (groups.length && !columns.length ? " · 无可显示的版本列" : "");
-
-  syncFilterChrome();
-  syncUrlState();
+      rangeNote +
+      (groups.length && !columns.length ? " · 无可显示的版本列" : ""),
+  );
 
   table.scrollTop = 0;
   range = "";
@@ -999,8 +1103,20 @@ function clearCellInspector(forceUnpin = false) {
 }
 
 /* Horizontal Scrubber & Era Active Sync */
+function eraOf(vi) {
+  return vi >= 21 ? 21 : vi >= 18 ? 18 : vi >= 12 ? 12 : 0;
+}
+
+function markEra(era) {
+  for (const btn of $("eraJumps").querySelectorAll("button[data-era]")) {
+    const isAct = Number(btn.dataset.era) === era;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-pressed", String(isAct));
+  }
+}
+
 function updateScrubberAndEra() {
-  if (!db) return;
+  if (!db || view !== "matrix") return;
   const maxScroll = contentMaxScrollLeft();
   const scrubber = $("scrubber");
   if (columns.length <= 1 || maxScroll <= 4) {
@@ -1067,19 +1183,18 @@ function updateScrubberAndEra() {
     if (maxScroll > 0 && table.scrollLeft >= maxScroll - 4) {
       activeEra = 21;
     } else {
-      activeEra =
-        firstVi >= 21 ? 21 : firstVi >= 18 ? 18 : firstVi >= 12 ? 12 : 0;
+      activeEra = eraOf(firstVi);
     }
   }
 
-  for (const btn of $("eraJumps").querySelectorAll("button[data-era]")) {
-    const isAct = Number(btn.dataset.era) === activeEra && columns.length > 0;
-    btn.classList.toggle("active", isAct);
-    btn.setAttribute("aria-pressed", String(isAct));
-  }
+  markEra(columns.length ? activeEra : null);
 }
 
 function jumpToEra(targetVerIdx) {
+  if (view === "date") {
+    dateView.jumpToVersion(targetVerIdx);
+    return;
+  }
   if (!columns.length) return;
   cancelInertia();
   let pos = columns.findIndex((vi) => vi >= targetVerIdx);
@@ -1120,6 +1235,7 @@ function transition(fn) {
 
 function findLiveSongButton(songId) {
   if (!songId) return null;
+  if (view === "date") return openedEntry?.isConnected ? openedEntry : null;
   return $("body").querySelector(`.song[data-id="${CSS.escape(songId)}"]`);
 }
 
@@ -1316,13 +1432,9 @@ function buildChartTimelineHtml(s, c, tutorial) {
           `<span class="cdate-tag tag-rs">↺ 复活 ${escape(dText)}${escape(inf)}</span>`,
         );
       }
-    } else if (kind === "go") {
-      tags.push(
-        `<span class="cdate-tag tag-go">通常开放 ${escape(dText)}${escape(inf)}</span>`,
-      );
     } else if (kind === "cm") {
       tags.push(
-        `<span class="cdate-tag tag-go">课程 / 段位可玩 ${escape(dText)}${evFlag === "i" ? "（起始日推断）" : ""}</span>`,
+        `<span class="cdate-tag tag-cm">课程 / 段位可玩 ${escape(dText)}${evFlag === "i" ? "（起始日推断）" : ""}</span>`,
       );
     } else if (kind === "wt") {
       tags.push(
@@ -1333,7 +1445,7 @@ function buildChartTimelineHtml(s, c, tutorial) {
         ? `${rawDate.slice(0, 7)}～${rawDate.split("..")[1].slice(0, 7)}`
         : dText;
       tags.push(
-        `<span class="cdate-tag tag-nr" title="${escape(`谱面修正：${dText}${inf}`)}">修正 ${escape(shortD)}${evFlag === "i" ? "（推断）" : ""}</span>`,
+        `<span class="cdate-tag tag-nr" title="${escape(`谱面修正：${dText}${inf}`)}">谱面修正 ${escape(shortD)}${evFlag === "i" ? "（推断）" : ""}</span>`,
       );
     } else if (kind === "nd") {
       tags.push(
@@ -1438,6 +1550,38 @@ function buildChartSummaryCard(s, c, tutorial) {
 }
 
 /* Adaptive Active-Domain Constant Trajectory Chart (Dataviz-Compliant) */
+/** Copy the selected steps as one line per chart; the browser would break between buttons. */
+function copyChains(e) {
+  const selection = getSelection();
+  if (!selection.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  const selected = (el) => {
+    const part = document.createRange();
+    part.selectNodeContents(el);
+    if (!range.intersectsNode(el)) return "";
+    if (part.compareBoundaryPoints(Range.START_TO_START, range) < 0)
+      part.setStart(range.startContainer, range.startOffset);
+    if (part.compareBoundaryPoints(Range.END_TO_END, range) > 0)
+      part.setEnd(range.endContainer, range.endOffset);
+    return part.toString().trim();
+  };
+  const lines = [...e.currentTarget.children]
+    .map((row) =>
+      [...row.querySelectorAll(".traj-chain-diff, .traj-arrow, .step-ver, .step-val")]
+        .map(selected)
+        .filter(Boolean)
+        .join(" "),
+    )
+    .filter(Boolean);
+  // Leave selections that reach beyond the list to the browser.
+  const bare = (text) => text.replace(/\s/g, "");
+  if (!lines.length || bare(lines.join("")) !== bare(range.toString())) return;
+  e.clipboardData.setData("text/plain", lines.join("\n"));
+  e.preventDefault();
+}
+
+let trajAsNumbers = false; // Kept while browsing from song to song
+
 function mountTrajectoryChart(container, s) {
   if (s.tutorial) return;
   const numericCharts = s.charts.filter(
@@ -1471,8 +1615,31 @@ function mountTrajectoryChart(container, s) {
   const controls = document.createElement("div");
   controls.className = "traj-controls";
 
+  const modeSeg = document.createElement("div");
+  modeSeg.className = "traj-seg";
+  modeSeg.setAttribute("role", "group");
+  modeSeg.setAttribute("aria-label", "展示方式");
+  for (const [text, asNumbers] of [
+    ["曲线", false],
+    ["数字", true],
+  ]) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = text;
+    btn.setAttribute("aria-pressed", String(trajAsNumbers === asNumbers));
+    btn.onclick = () => {
+      trajAsNumbers = asNumbers;
+      for (const other of modeSeg.children) {
+        other.setAttribute("aria-pressed", String(other === btn));
+      }
+      syncMode();
+    };
+    modeSeg.append(btn);
+  }
+  controls.append(modeSeg);
+
+  const domSeg = document.createElement("div");
   if (canZoomDomain) {
-    const domSeg = document.createElement("div");
     domSeg.className = "traj-seg";
     const btnActive = document.createElement("button");
     btnActive.type = "button";
@@ -1561,7 +1728,15 @@ function mountTrajectoryChart(container, s) {
 
   const chainsHost = document.createElement("div");
   chainsHost.className = "traj-chains";
-  chainsHost.hidden = true;
+  chainsHost.addEventListener("copy", copyChains);
+
+  function syncMode() {
+    svg.toggleAttribute("hidden", trajAsNumbers);
+    hint.hidden = trajAsNumbers;
+    domSeg.hidden = trajAsNumbers || !canZoomDomain;
+    chainsHost.hidden = !trajAsNumbers;
+  }
+  syncMode();
 
   card.append(bar, svg, chainsHost);
   container.append(headRow, card);
@@ -1605,22 +1780,12 @@ function mountTrajectoryChart(container, s) {
     currentVi = Math.min(plotGeom.domEnd, Math.max(plotGeom.domStart, vi));
     readout.replaceChildren();
     const [vName, startOn] = db.versions[currentVi];
-    let verDateLabel = startOn;
-    const midDates = new Set();
-    for (const c of activeCharts) {
-      if (c.timeline[currentVi]?.[0] !== "present") continue;
-      if (currentVi === c.first && c.debutVer === currentVi && c.debutDate) {
-        midDates.add(c.debutDate);
-      } else if (c.ccDates?.has(currentVi)) {
-        midDates.add(c.ccDates.get(currentVi));
-      } else {
-        const rsEv = c.eventsByVer?.get(currentVi)?.find((ev) => ev[0] === "rs");
-        midDates.add(rsEv ? rsEv[1] : startOn);
-      }
-    }
-    if (midDates.size === 1) {
-      verDateLabel = [...midDates][0];
-    }
+    const dates = new Set(
+      activeCharts
+        .filter((c) => c.timeline[currentVi]?.[0] === "present")
+        .map((c) => constDate(c, currentVi)),
+    );
+    const verDateLabel = dates.size === 1 ? [...dates][0] : startOn;
     const verNode = document.createElement("strong");
     verNode.textContent = `${vName} (${verDateLabel})`;
     readout.append(verNode);
@@ -1672,15 +1837,7 @@ function mountTrajectoryChart(container, s) {
 
   function renderChains() {
     chainsHost.replaceChildren();
-    const changedSeries = activeCharts.filter((c) =>
-      c.deltas.some((d) => d !== 0),
-    );
-    if (!changedSeries.length) {
-      chainsHost.hidden = true;
-      return;
-    }
-    chainsHost.hidden = false;
-    for (const c of changedSeries) {
+    for (const c of activeCharts) {
       const row = document.createElement("div");
       row.className = "traj-chain-row";
       const diffBadge = document.createElement("b");
@@ -1722,7 +1879,7 @@ function mountTrajectoryChart(container, s) {
             ? c.debutDate || db.versions[st.i][1]
             : rsEv
               ? rsEv[1]
-              : constChangeDate(c, st.i);
+              : constDate(c, st.i);
         const verSpan = document.createElement("span");
         verSpan.className = "step-ver";
         verSpan.textContent = shortV;
@@ -1758,11 +1915,11 @@ function mountTrajectoryChart(container, s) {
     const measuredW = card.clientWidth ? card.clientWidth - 26 : 0;
     const W = Math.max(290, Math.round(measuredW || 720));
     const compact = W < 440;
-    const H = compact ? 178 : 206;
+    const H = compact ? 192 : 220;
     const PAD_L = 34;
     const PAD_R = compact ? 58 : 72;
     const PAD_T = 22;
-    const PAD_B = 24;
+    const PAD_B = 38; // Two rows: version, and the date of a change
 
     const domStart = zoomActiveDomain ? activeStart : 0;
     const domEnd = zoomActiveDomain ? activeEnd : nVers - 1;
@@ -1860,20 +2017,34 @@ function mountTrajectoryChart(container, s) {
       svg.append(tl);
     }
 
-    // Adaptive X-axis ticks & Era Milestone Vertical Guides
-    const xTicks = new Set([domStart, domEnd]);
-    if (12 > domStart && 12 < domEnd) xTicks.add(12);
-    if (18 > domStart && 18 < domEnd) xTicks.add(18);
+    // X axis: versions with a change come first and carry its date, the largest change
+    // winning where labels would collide. The others show on hover.
+    const changes = new Map(); // vi -> the largest change there
+    for (const c of activeCharts) {
+      for (let i = domStart; i <= domEnd; i++) {
+        const size = Math.abs(c.deltas[i]);
+        if (size > (changes.get(i)?.size || 0)) {
+          changes.set(i, { size, date: constDate(c, i) });
+        }
+      }
+    }
+    const xTicks = new Set([
+      ...[...changes].sort((a, b) => b[1].size - a[1].size).map(([vi]) => vi),
+      domStart,
+      domEnd,
+      ...[12, 18].filter((vi) => vi > domStart && vi < domEnd),
+    ]);
     if (domSpan <= 6) {
       for (let i = domStart; i <= domEnd; i++) xTicks.add(i);
     }
 
-    const sortedXTicks = [...xTicks].sort((a, b) => a - b);
-    let lastTickPx = -999;
-
-    for (const vi of sortedXTicks) {
+    const placedTicks = [];
+    for (const vi of xTicks) {
       const vx = xOf(vi);
-      if (vi === 12 || vi === 18) {
+      const change = changes.get(vi);
+      const era = vi === 12 ? "255,217,59" : vi === 18 ? "58,212,255" : "";
+      const guide = (era && vi > domStart && vi < domEnd) || change;
+      if (guide) {
         const vl = document.createElementNS(svgNS, "line");
         vl.setAttribute("x1", vx.toFixed(1));
         vl.setAttribute("x2", vx.toFixed(1));
@@ -1881,49 +2052,46 @@ function mountTrajectoryChart(container, s) {
         vl.setAttribute("y2", H - PAD_B);
         vl.setAttribute(
           "stroke",
-          vi === 12 ? "rgba(255,217,59,0.48)" : "rgba(58,212,255,0.42)",
+          era ? `rgba(${era},0.45)` : "rgba(148,178,214,0.2)",
         );
         vl.setAttribute("stroke-width", "1");
         vl.setAttribute("stroke-dasharray", "3 3");
         svg.append(vl);
       }
 
-      const minTickGap = compact ? 38 : 54;
-      const isEndpoint = vi === domStart || vi === domEnd;
-      const endPx = xOf(domEnd);
-      if (!isEndpoint && endPx - vx < (compact ? 44 : 52)) continue;
-      if (vi !== domStart && vx - lastTickPx < (compact ? 34 : 42)) continue;
-
-      lastTickPx = vx;
       const [vName, startOn] = db.versions[vi];
       const shortName =
         compact && vName === "VERSE" ? "VRS" : SHORT_VER[vName] || vName;
-      const lbl =
-        vi === 12 && !compact
-          ? "'21 NEW改定"
-          : compact
-            ? shortName
-            : `${shortName} '${startOn.slice(2, 4)}`;
-
-      const xt = document.createElementNS(svgNS, "text");
-      xt.setAttribute("x", vx.toFixed(1));
-      xt.setAttribute("y", H - 5);
-      xt.setAttribute(
-        "text-anchor",
-        vi === domStart && insetX === 0
-          ? "start"
-          : vi === domEnd && insetX === 0
-            ? "end"
-            : "middle",
-      );
-      xt.setAttribute(
-        "fill",
-        vi === 12 ? "#ffd93b" : vi === 18 ? "#66d4ff" : "#94a6be",
-      );
-      xt.setAttribute("font-size", compact ? "9.5" : "10");
-      xt.setAttribute("font-weight", "600");
-      xt.textContent = lbl;
-      svg.append(xt);
+      const lines = [
+        vi === 12 && !compact ? "NEW改定" : shortName,
+        change ? change.date : startOn.slice(0, 4),
+      ];
+      const half = change ? (compact ? 25 : 28) : 19;
+      if (placedTicks.some((t) => Math.abs(t.vx - vx) < t.half + half)) continue;
+      placedTicks.push({ vx, half });
+      lines.forEach((text, row) => {
+        const xt = document.createElementNS(svgNS, "text");
+        xt.setAttribute("x", vx.toFixed(1));
+        xt.setAttribute("y", H - (row ? 6 : 20));
+        xt.setAttribute("text-anchor", "middle");
+        xt.setAttribute(
+          "fill",
+          row
+            ? change
+              ? "#dce6f4"
+              : "#7e91aa"
+            : vi === 12
+              ? "#ffd93b"
+              : vi === 18
+                ? "#66d4ff"
+                : "#94a6be",
+        );
+        xt.setAttribute("font-size", compact ? "9.5" : "10");
+        xt.setAttribute("font-weight", "600");
+        if (row && change) xt.setAttribute("class", "traj-date");
+        xt.textContent = text;
+        svg.append(xt);
+      });
     }
 
     // Vertical interactive crosshair
@@ -1938,6 +2106,17 @@ function mountTrajectoryChart(container, s) {
     const midLabels = [];
     const pointCandidates = [];
     const allKeyDots = [];
+    const strokes = []; // Line pieces that labels should stay clear of
+
+    // A constant holds until the day it changes, so the line steps instead of sloping.
+    const stepPath = (seg) =>
+      seg
+        .map((p, k) =>
+          k
+            ? `H${p.px.toFixed(1)}${p.py === seg[k - 1].py ? "" : ` V${p.py.toFixed(1)}`}`
+            : `M${p.px.toFixed(1)},${p.py.toFixed(1)}`,
+        )
+        .join(" ");
 
     activeCharts.forEach((c, seriesIdx) => {
       const color = SERIES_COLORS[c.d] || "#ffd93b";
@@ -1957,6 +2136,20 @@ function mountTrajectoryChart(container, s) {
         }
       }
       if (curSeg.length) segments.push(curSeg);
+      for (const seg of segments) {
+        for (let k = 1; k < seg.length; k++) {
+          const [a, b] = [seg[k - 1], seg[k]];
+          strokes.push({ x1: a.px, x2: b.px, y1: a.py, y2: a.py });
+          if (a.py !== b.py) {
+            strokes.push({
+              x1: b.px,
+              x2: b.px,
+              y1: Math.min(a.py, b.py),
+              y2: Math.max(a.py, b.py),
+            });
+          }
+        }
+      }
 
       // Subtle area wash under the top active series
       if (c === topChart) {
@@ -1964,12 +2157,7 @@ function mountTrajectoryChart(container, s) {
           if (seg.length < 2) continue;
           const baseY = H - PAD_B;
           const areaD =
-            seg
-              .map(
-                (p, idx) =>
-                  `${idx ? "L" : "M"}${p.px.toFixed(1)},${p.py.toFixed(1)}`,
-              )
-              .join(" ") +
+            stepPath(seg) +
             ` L${seg[seg.length - 1].px.toFixed(1)},${baseY} L${seg[0].px.toFixed(1)},${baseY} Z`;
           const area = document.createElementNS(svgNS, "path");
           area.setAttribute("d", areaD);
@@ -1978,20 +2166,12 @@ function mountTrajectoryChart(container, s) {
         }
       }
 
-      const dPath = segments
-        .map((seg) =>
-          seg
-            .map(
-              (p, idx) =>
-                `${idx ? "L" : "M"}${p.px.toFixed(1)},${p.py.toFixed(1)}`,
-            )
-            .join(" "),
-        )
-        .join(" ");
+      const dPath = segments.map(stepPath).join(" ");
 
       if (dPath) {
         const path = document.createElementNS(svgNS, "path");
         path.setAttribute("d", dPath);
+        path.setAttribute("class", "traj-line");
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", color);
         path.setAttribute("stroke-width", c.d === "ULT" ? "2.4" : "2.1");
@@ -2216,6 +2396,7 @@ function mountTrajectoryChart(container, s) {
         [0, -8],
         [-9, -10],
         [9, -10],
+        [15, 13],
         [0, 14],
         [-11, 15],
         [11, 15],
@@ -2230,6 +2411,7 @@ function mountTrajectoryChart(container, s) {
         [0, 24],
         [10, 23],
         [-10, 23],
+        [15, -7],
         [0, -8],
         [-9, -10],
         [9, -10],
@@ -2283,6 +2465,16 @@ function mountTrajectoryChart(container, s) {
             d.py < box.y2 + 2.5
           ) {
             penalty += 240;
+          }
+        }
+        for (const l of strokes) {
+          if (
+            l.x1 < box.x2 &&
+            l.x2 > box.x1 &&
+            l.y1 < box.y2 - 1 &&
+            l.y2 > box.y1 + 1
+          ) {
+            penalty += 120;
           }
         }
 
@@ -2484,6 +2676,7 @@ function openSong(s, button, { fromMatrixKey = false } = {}) {
   if (!s) return;
   openedSongId = s.id;
   openedFromMatrixKey = fromMatrixKey;
+  openedEntry = button;
   const seq = ++transitionSeq;
   const btnCover = button?.querySelector(".cover");
   if (btnCover) btnCover.style.viewTransitionName = "jacket";
@@ -2777,6 +2970,8 @@ async function init() {
     }
   }
 
+  dateView.init(db);
+
   options(
     "ver",
     [["", "全部版本"], ...db.versions.map(([v], i) => [i, v])],
@@ -2846,6 +3041,7 @@ function resetAllFilters() {
   }
   $("sort").value = "id";
   $("hideEmptyVersions").checked = false;
+  dateView.kind = "";
   difficulty = "";
   for (const x of $("diff").children) {
     x.setAttribute("aria-pressed", String(x.dataset.d === ""));
@@ -2874,6 +3070,16 @@ $("q").addEventListener("compositionend", () => {
 $("tools").oninput = (e) => {
   if (e.target === $("q") && composing) return;
   update({ resetX: e.target === $("ver") });
+};
+
+$("viewSwitch").onclick = (e) => {
+  const btn = e.target.closest("button");
+  if (btn) switchView(btn.dataset.view);
+};
+
+$("kind").onchange = () => {
+  dateView.kind = $("kind").value;
+  update();
 };
 
 $("eraJumps").onclick = (e) => {
