@@ -84,6 +84,8 @@ def validate(database=None):
 def build():
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)
+    for stale in [*out.glob("style-*.css"), *out.glob("app-*.js")]:
+        stale.unlink(missing_ok=True)
     html = (SITE / "index.html").read_text("utf-8-sig")
     for filename in ["style.css", "app.js"]:
         source = SITE / filename
@@ -92,6 +94,17 @@ def build():
         html = html.replace(f'"{filename}"', f'"{name}"')
     for dirname in ["assets", "data"]:
         shutil.copytree(SITE / dirname, out / dirname, dirs_exist_ok=True)
+    manifest_path = out / "data" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text("utf8"))
+    index_name = manifest["index"]
+    if index_name.endswith(".gz"):
+        plain_name = index_name[:-3]
+        (out / "data" / plain_name).write_bytes(
+            gzip.decompress((SITE / "data" / index_name).read_bytes())
+        )
+        (out / "data" / index_name).unlink(missing_ok=True)
+        manifest["index"] = plain_name
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", "utf8")
     (out / "index.html").write_text(html, "utf8")
     (out / ".nojekyll").touch()
 

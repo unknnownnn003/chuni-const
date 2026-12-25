@@ -52,8 +52,11 @@ def exercise(url):
             )
             errors = []
             history_requests = []
+            gz_requests = []
             page.on("request", lambda request: history_requests.append(request.url)
                     if "/data/history" in request.url else None)
+            page.on("request", lambda request: gz_requests.append(request.url)
+                    if request.url.endswith(".gz") else None)
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             start = perf_counter()
             page.goto(url)
@@ -227,6 +230,7 @@ def exercise(url):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not errors, errors
             assert not history_requests, history_requests
+            assert not gz_requests, gz_requests
             assert page.locator("#coverage").inner_text() == "日服 · MATE"
             assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-09"
             page.locator("#filters").click()
@@ -244,8 +248,80 @@ def exercise(url):
                 "https://sdvx.in/chunithm/_/viewer.php?id=317&diff=we"
             )
             page.wait_for_function("document.querySelector('.song img.cover').naturalWidth > 0")
+            # Verify single-row WCAG target size (>= 24x24px) on WE row links
+            single_link_box = page.locator(".single .score-link").first.bounding_box()
+            assert single_link_box is not None
+            assert single_link_box["width"] >= 24 and single_link_box["height"] >= 24
+            # Verify new filters: availability (exact 93 genuine MATE debuts), displayLevel, deltaKind
             page.locator("#reset").click()
+            page.locator("#availability").select_option("latestNew")
+            assert page.locator("#count").inner_text().startswith("93 首曲目")
+            page.locator("#availability").select_option("")
+            page.locator("#displayLevel").select_option("15+")
+            assert page.locator("#filterBadge").inner_text() == "1"
+            assert page.locator(".song").count() > 0
+            page.locator("#deltaKind").select_option("changedNonNew")
+            assert page.locator("#filterBadge").inner_text() == "2"
+            page.locator("#reset").click()
+            assert page.locator("#filterBadge").is_hidden()
+            # Verify dual-difficulty visible micro-tags & responsive keyboard-accessible trajectory SVG
             page.locator("#filters").click()
+            page.locator("#q").fill("Trackless wilderness")
+            badges = page.locator(".block").first.locator(".badge").all_text_contents()
+            assert "MAS·旧" in badges and "MAS·新" in badges
+            page.locator(".song").first.click()
+            page.wait_for_selector("dialog[open] .traj-svg")
+            assert page.locator("dialog .traj-pt-label").count() >= 3
+            assert page.locator("dialog .traj-chains .traj-step").count() >= 4
+            traj_vb = page.locator("dialog .traj-svg").get_attribute("viewBox")
+            assert traj_vb is not None
+            vb_w = float(traj_vb.split()[2])
+            if width < 760:
+                assert vb_w < 420
+            else:
+                assert vb_w > 500
+            initial_readout = page.locator(".traj-readout").inner_text()
+            page.locator("dialog .traj-svg").focus()
+            page.keyboard.press("ArrowLeft")
+            assert page.locator(".traj-readout").inner_text() != initial_readout
+            # Clickable Notes Designer chip filters matrix and closes modal cleanly
+            page.locator("dialog .nd-chip").first.click()
+            page.wait_for_function("!document.querySelector('dialog').open")
+            assert page.locator("#q").input_value() != ""
+            assert page.locator(".song").count() > 0
+            page.locator("#quickReset").click()
+            assert page.locator("#q").input_value() == ""
+            # Verify Era Quick-Jump round-trip (MATE -> NEW -> 初代) & keyboard cell inspection
+            page.locator('#eraJumps [data-era="21"]').click()
+            assert page.locator('#eraJumps [data-era="21"]').get_attribute("aria-pressed") == "true"
+            page.locator('#eraJumps [data-era="12"]').click()
+            assert page.locator('#eraJumps [data-era="12"]').get_attribute("aria-pressed") == "true"
+            page.locator('#eraJumps [data-era="0"]').click()
+            page.wait_for_function("document.querySelector('#viewport').scrollLeft === 0")
+            viewport.focus()
+            page.keyboard.press("Enter")
+            assert page.locator("#cellInspector").is_visible()
+            page.keyboard.press("ArrowRight")
+            assert page.locator(".cell-selected").first.get_attribute("data-vi") == "1"
+            page.keyboard.press("Escape")
+            assert page.locator("#cellInspector").is_hidden()
+            # Verify vertical draggable fisheye index rail & floating song preview
+            v_index = page.locator("#vIndex")
+            assert v_index.is_visible()
+            vbox = v_index.bounding_box()
+            assert vbox is not None
+            vx, vy = vbox["x"] + vbox["width"] / 2, vbox["y"] + vbox["height"] * 0.45
+            page.mouse.move(vx, vy)
+            page.mouse.down()
+            page.mouse.move(vx, vbox["y"] + vbox["height"] * 0.55, steps=4)
+            assert page.locator("#vPreview").is_visible()
+            assert page.locator("#vPreview .vp-focus").count() == 1
+            assert page.locator("#vNodes .v-peak").count() >= 1
+            assert viewport.evaluate("v => v.scrollTop > 20000")
+            page.mouse.up()
+            page.mouse.move(10, 10)
+            viewport.evaluate("v => v.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
             out = ROOT / "test-results"
             out.mkdir(exist_ok=True)
             page.screenshot(path=str(out / f"{width}.png"))
