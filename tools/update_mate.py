@@ -94,7 +94,10 @@ def apply_options(options, out):
     songs_by_id = {s["id"]: s for s in songs}
     active = {}
     for song in songs:
-        if any(c["cells"] and c["cells"][-1] for c in song["charts"]):
+        if any(
+            c["cells"] and c["cells"][-1] and cells[c["cells"][-1]][0] == "present"
+            for c in song["charts"]
+        ):
             if song["num"] in active:
                 raise ValueError(f"Ambiguous Mate music ID: {song['num']}")
             active[song["num"]] = song
@@ -113,9 +116,9 @@ def apply_options(options, out):
             added_song = date.fromisoformat(
                 music.findtext("releaseDate")
             ) > date.fromisoformat(BASE_END)
-            song = songs_by_id.get(identity) if added_song else active.get(number)
+            song = (songs_by_id.get(identity) or active.get(number)) if added_song else active.get(number)
             if not song:
-                if not added_song or number in active:
+                if not added_song:
                     raise ValueError(f"Cannot match music {number} in {package}")
                 source = path.parent / music.findtext("jaketFile/path")
                 cover = hashlib.sha256(source.read_bytes()).hexdigest()[:20]
@@ -139,8 +142,10 @@ def apply_options(options, out):
                     aliases=aliases,
                     charts=[],
                     group=len(songs) // 16,
+                    r=released,
                 )
                 songs.append(song)
+                songs_by_id[identity] = song
                 active[number] = song
             group = song["group"]
             if group not in history:
@@ -177,8 +182,10 @@ def apply_options(options, out):
                         designers=[cell[4]] if cell[4] else [],
                         cells=[version_index, code],
                         marks={str(version_index): ["released"]},
+                        **({"r": released} if song.get("r") and song["r"] != released else {}),
                     )
                 )
+                song["charts"].sort(key=lambda c: DIFFICULTIES.index(c["d"]))
                 record_release(events, difficulty, released)
                 chart_count += 1
 

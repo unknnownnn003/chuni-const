@@ -36,19 +36,12 @@ const SERIES_COLORS = {
   ULT: "#1aa3de",
 };
 
-// The history catalog has both early and NEW-era identities for the tutorials.
-const tutorialIds = new Set([
-  "1:50:1",
-  "1:81:1",
-  "sdhd:A000:NEW:1:50",
-  "sdhd:A000:NEW:1:81",
-]);
+const tutorialIds = new Set(["1:50:1", "1:81:1"]);
 
 const states = {
   present: "已收录",
   possible: "可能存在",
   removed: "已删除",
-  not_released: "未推出",
   disabled: "已停用",
 };
 
@@ -98,6 +91,7 @@ let db,
   columns = [],
   difficulty = "",
   openedSongId = null,
+  openedFromMatrixKey = false,
   transitionSeq = 0,
   frame = 0,
   range = "",
@@ -162,11 +156,44 @@ function value(cell, we) {
   return cell[1] == null ? "？" : formatConst(cell[1]);
 }
 
-function computeFlag(c, i) {
+function verIndexOfDate(day) {
+  if (!day || !db?.versions?.length) return -1;
+  const d = day.split("..")[0];
+  for (let i = 0; i < db.versions.length; i++) {
+    const [, start, end] = db.versions[i];
+    if (d >= start && d <= end) return i;
+  }
+  return d < db.versions[0][1] ? 0 : db.versions.length - 1;
+}
+
+function constChangeDate(c, vi) {
+  return c.ccDates?.get(vi) || db.versions[vi][1];
+}
+
+function aprilFoolsWindowInVer(s, vi) {
+  if (!s?.isAprilFools || !db?.aprilFools) return null;
+  const [, vStart, vEnd] = db.versions[vi];
+  for (const win of db.aprilFools) {
+    if (win[0] >= s.debutDate && win[0] >= vStart && win[0] <= vEnd) {
+      return win;
+    }
+  }
+  return null;
+}
+
+function computeFlag(c, i, s) {
   const b = c.timeline[i];
   if (!b || b[0] !== "present") return "";
   const marks = c.marks?.[i] || [];
-  if (marks.includes("restored") && i !== c.first) return "restored";
+  if (marks.includes("restored")) {
+    if (s?.isAprilFools) {
+      if (i !== c.first && c.timeline[i - 1]?.[0] !== "present") {
+        return "restored";
+      }
+    } else if (i !== c.first) {
+      return "restored";
+    }
+  }
   if (i === c.first) return "first";
   if (marks.includes("released")) return "released";
   if (c.d === "WE" || b[1] == null) return "";
@@ -189,14 +216,55 @@ function eraClass(vi) {
   return vi === 12 ? " era-new" : vi === 18 ? " era-verse" : "";
 }
 
-function buildCellHint(c, i) {
+function formatMilestoneNote(ev) {
+  const [kind, rawDate, , meta, evFlag] = ev;
+  const dText = rawDate.includes("..") ? rawDate.replace("..", "～") : rawDate;
+  const tag =
+    evFlag === "i" ? "（推断）" : evFlag === "w" ? "（版本区间）" : "";
+  if (kind === "go") return `通常开放 ${dText}${tag}`;
+  if (kind === "cm")
+    return `课程 / 段位可玩 ${dText}${evFlag === "i" ? "（起始日推断）" : ""}`;
+  if (kind === "nr") return `谱面修正 ${dText}${tag}`;
+  if (kind === "nd")
+    return meta ? `署名更新 ${dText}（${meta}）` : `署名更新 ${dText}`;
+  if (kind === "wt")
+    return `属性变更 ${meta}（${dText}${evFlag === "i" ? " 推断" : ""}）`;
+  return "";
+}
+
+/** Removal date when the chart was playable at launch of version i but not to its end. */
+function midVersionRemoval(s, c, i) {
+  return !s.isAprilFools &&
+    c.removedVer === i &&
+    c.removedDate > db.versions[i][1] &&
+    c.timeline[i]?.[0] === "present"
+    ? c.removedDate
+    : "";
+}
+
+function buildCellHint(s, c, i) {
   const cell = c.timeline[i];
   const flag = change(c, i);
+  const verEvents = c.eventsByVer?.get(i) || [];
+  const afWin = aprilFoolsWindowInVer(s, i);
   if (!cell) {
-    if (c.marks?.[i]?.includes("removed") && c.first !== -1 && i > c.first)
-      return "已删除";
-    if (c.marks?.[i]?.includes("released"))
-      return "包内收录事件（无当版常驻快照）";
+    if (s?.isAprilFools && c.debutVer !== -1 && i > c.debutVer) {
+      return "非愚人节开放期";
+    }
+    const rmEv = verEvents.find((ev) => ev[0] === "rm");
+    if (rmEv) {
+      return `暂时删除 ${rmEv[1]}${rmEv[4] === "i" ? "（推断）" : ""}`;
+    }
+    if (
+      (c.marks?.[i]?.includes("removed") ||
+        (c.removedDate && i >= c.removedVer)) &&
+      c.first !== -1 &&
+      i > c.first
+    ) {
+      return c.removedDate
+        ? `已删除 ${c.removedDate}${c.removedInferred ? "（推断）" : ""}`
+        : "已删除";
+    }
     return "无版本快照";
   }
   if (cell[0] !== "present") {
@@ -204,22 +272,59 @@ function buildCellHint(c, i) {
   }
   const delta = c.deltas?.[i] || 0;
   const prev = c.prevPresent?.[i];
+  const rsEv = verEvents.find((ev) => ev[0] === "rs");
+  const rmEv = verEvents.find((ev) => ev[0] === "rm");
   let deltaNote = "";
-  if (delta && prev) {
+
+  if (flag === "restored") {
+    if (afWin) {
+      deltaNote = `愚人节复刻 ${afWin[0]}～${afWin[1]}`;
+    } else {
+      const rsText = rsEv
+        ? `${rmEv ? `${rmEv[1]} 暂删 → ` : ""}恢复配信 ${rsEv[1]}`
+        : "恢复配信";
+      if (delta && prev) {
+        const prevRef =
+          prev[0] === i - 1
+            ? `前版 ${formatConst(prev[1])}`
+            : `前次 ${SHORT_VER[db.versions[prev[0]][0]] || db.versions[prev[0]][0]} ${formatConst(prev[1])}`;
+        deltaNote = `${rsText} · ${delta > 0 ? "▲ " : "▼ "}${formatDelta(delta)}（${prevRef}）`;
+      } else {
+        deltaNote = rsText;
+      }
+    }
+  } else if (delta && prev) {
     const prevRef =
       prev[0] === i - 1
         ? `前版 ${formatConst(prev[1])}`
         : `前次 ${SHORT_VER[db.versions[prev[0]][0]] || db.versions[prev[0]][0]} ${formatConst(prev[1])}`;
-    deltaNote = `${delta > 0 ? "▲ " : "▼ "}${formatDelta(delta)}（${prevRef}）`;
+    const ccDate = constChangeDate(c, i);
+    deltaNote = `${delta > 0 ? "▲ " : "▼ "}${formatDelta(delta)}（${prevRef} · ${ccDate}）`;
   } else if (flag === "first" || flag === "released") {
-    deltaNote = "首次收录";
-  } else if (flag === "restored") {
-    deltaNote = "恢复配信";
+    if (afWin) {
+      deltaNote = `首次收录 ${afWin[0]}～${afWin[1]}（愚人节限时）`;
+    } else if (rsEv && s?.from?.[2] === "we_reissue") {
+      deltaNote = `再录配信 ${c.debutDate}${rsEv[3] ? `（${rsEv[3]}）` : ""}`;
+    } else {
+      deltaNote = c.debutDate ? `首次收录 ${c.debutDate}` : "首次收录";
+    }
+  } else if (rmEv && rsEv) {
+    deltaNote = `${rmEv[1]} 暂删 → ${rsEv[1]} 恢复配信`;
+  } else if (afWin) {
+    deltaNote = `愚人节限时 ${afWin[0]}～${afWin[1]}`;
   }
+
+  const midRemoval = midVersionRemoval(s, c, i);
+  const milestoneNotes = verEvents
+    .map(formatMilestoneNote)
+    .filter(Boolean);
+
   return [
     states[cell[0]],
     cell[5] ? `标级 ${cell[5]}` : "",
     deltaNote,
+    ...milestoneNotes,
+    midRemoval ? `版本中途删除 ${midRemoval}` : "",
     cell[3] === "hdd_inherited" ? "继承记录" : "",
     cell[4],
   ]
@@ -237,15 +342,16 @@ function cellHtml(s, c, ci, i, tutorial, isLastRow) {
     isPresent = cell?.[0] === "present",
     flag = change(c, i),
     label = value(cell, c.d === "WE"),
-    hint = buildCellHint(c, i);
+    hint = buildCellHint(s, c, i);
   const v0Cls =
     i === 0 && (flag === "first" || flag === "released") ? " v0-debut" : "";
+  const midCls = midVersionRemoval(s, c, i) ? " mid-removed" : "";
   const nilCls = !isPresent ? " nil" : "";
   const key = `${s.id}|${ci}|${i}`;
   const selCls = pinnedState?.key === key ? " cell-selected" : "";
   const rowKey = `${s.id}|${ci}`;
   const rowCls = activeRowKey === rowKey ? " row-active" : "";
-  return `<div class="cell ${flag}${v0Cls}${nilCls}${eCls}${endCls}${selCls}${rowCls}" data-sid="${escape(s.id)}" data-ci="${ci}" data-vi="${i}" data-rkey="${escape(rowKey)}" title="${escape(hint)}">${flags[flag] ? `<i>${flags[flag]}</i>` : ""}${escape(label)}</div>`;
+  return `<div class="cell ${flag}${v0Cls}${midCls}${nilCls}${eCls}${endCls}${selCls}${rowCls}" data-sid="${escape(s.id)}" data-ci="${ci}" data-vi="${i}" data-rkey="${escape(rowKey)}" title="${escape(hint)}">${flags[flag] ? `<i>${flags[flag]}</i>` : ""}${escape(label)}</div>`;
 }
 
 function countActiveDrawerFilters() {
@@ -439,7 +545,7 @@ function update({ resetX = false } = {}) {
 
     const match =
       exactNumQuery != null
-        ? s.num === exactNumQuery
+        ? s.num === exactNumQuery || Boolean(s.nums?.includes(exactNumQuery))
         : s.search.includes(query);
 
     const filterCtx = { vi, dispLvl, loNum, hiNum, deltaKind, tutorial };
@@ -491,8 +597,9 @@ function update({ resetX = false } = {}) {
       }
     }
 
-    const debut = s.firstVer === -1 ? -1 : s.firstVer;
-    const debutAsc = s.firstVer === -1 ? 999 : s.firstVer;
+    const debut = s.debutVer === -1 ? s.firstVer : s.debutVer;
+    const debutAsc = debut === -1 ? 999 : debut;
+    const debutDay = s.debutDate || "";
     groups.push({
       s,
       cs,
@@ -500,6 +607,7 @@ function update({ resetX = false } = {}) {
       levelAsc,
       debut,
       debutAsc,
+      debutDay,
       maxDelta,
       tutorial,
     });
@@ -523,9 +631,19 @@ function update({ resetX = false } = {}) {
       a.levelAsc === b.levelAsc ? 0 : a.levelAsc < b.levelAsc ? -1 : 1,
     );
   else if (sort === "debutDesc")
-    groups.sort((a, b) => b.debut - a.debut || b.s.num - a.s.num);
+    groups.sort(
+      (a, b) =>
+        b.debutDay.localeCompare(a.debutDay) ||
+        b.debut - a.debut ||
+        b.s.num - a.s.num,
+    );
   else if (sort === "debutAsc")
-    groups.sort((a, b) => a.debutAsc - b.debutAsc || a.s.num - b.s.num);
+    groups.sort(
+      (a, b) =>
+        (a.debutDay || "9999").localeCompare(b.debutDay || "9999") ||
+        a.debutAsc - b.debutAsc ||
+        a.s.num - b.s.num,
+    );
   else if (sort === "delta")
     groups.sort((a, b) => b.maxDelta - a.maxDelta || b.level - a.level);
 
@@ -630,8 +748,15 @@ function songSublineHtml(s) {
   if (s.disambig) {
     pills.push(`<span class="sub-pill">${escape(s.disambig)}</span>`);
   }
-  if (!s.isActive && !s.tutorial && s.firstVer !== -1 && !s.disambigHasSpan) {
-    pills.push(`<span class="sub-pill archived-pill">削除</span>`);
+  if (
+    !s.isActive &&
+    !s.tutorial &&
+    s.firstVer !== -1 &&
+    !s.disambigHasSpan
+  ) {
+    pills.push(
+      `<span class="sub-pill archived-pill">${s.isAprilFools ? "愚人节" : "已删除"}</span>`,
+    );
   }
   const artistHtml = s.artist
     ? `<span lang="ja">${escape(s.artist)}</span>`
@@ -676,14 +801,8 @@ function draw() {
           ]
             .filter(Boolean)
             .join(" ");
-          const badgeTitle = c.dualLabel
-            ? ` title="${escape(`${names[c.d]} · ${c.dualLabel}`)}"`
-            : "";
-          const dualMicro = c.dualShort
-            ? `<small class="dual-sub">·${escape(c.dualShort)}</small>`
-            : "";
           return (
-            `<div class="${badgeCls}" data-rkey="${escape(rowKey)}"${badgeTitle}><span>${c.d}${dualMicro}</span></div>` +
+            `<div class="${badgeCls}" data-rkey="${escape(rowKey)}"><span>${c.d}</span></div>` +
             columns.map((i) => cellHtml(s, c, ci, i, tutorial, isLast)).join("")
           );
         })
@@ -762,7 +881,7 @@ function renderCellInspectorByData(
   const cell = c.timeline[vi];
   const flag = change(c, vi);
   const label = value(cell, c.d === "WE");
-  const hint = buildCellHint(c, vi);
+  const hint = buildCellHint(s, c, vi);
 
   const host = $("cellInspector");
   host.replaceChildren();
@@ -770,7 +889,7 @@ function renderCellInspectorByData(
   const diffTag = document.createElement("b");
   diffTag.className = c.d;
   diffTag.style.color = "var(--dc)";
-  diffTag.textContent = c.dualShort ? `${c.d}·${c.dualShort}` : c.d;
+  diffTag.textContent = c.d;
 
   const verSpan = document.createElement("span");
   verSpan.className = "insp-ver";
@@ -812,7 +931,21 @@ function renderCellInspectorByData(
   $("footBar").classList.toggle("inspecting", pinned);
 
   if (announce) {
-    $("cellAnnouncer").textContent = `${s.title}，${names[c.d]}，${vName}，定数 ${label}，${hint}`;
+    const valPhrase =
+      cell?.[0] === "present"
+        ? c.d === "WE"
+          ? `属性 ${label}`
+          : `定数 ${label}`
+        : "";
+    $("cellAnnouncer").textContent = [
+      s.title,
+      names[c.d],
+      vName,
+      valPhrase,
+      hint,
+    ]
+      .filter(Boolean)
+      .join("，");
   }
 }
 
@@ -993,8 +1126,10 @@ function findLiveSongButton(songId) {
 function close(afterClose) {
   if (!modal.open) return Promise.resolve();
   const closingSongId = openedSongId;
+  const returnToMatrix = openedFromMatrixKey;
   const seq = ++transitionSeq;
   openedSongId = null;
+  openedFromMatrixKey = false;
   if (trajResizeObserver) {
     trajResizeObserver.disconnect();
     trajResizeObserver = null;
@@ -1008,7 +1143,13 @@ function close(afterClose) {
     if (liveBtn) {
       const img = liveBtn.querySelector(".cover");
       if (img) img.style.viewTransitionName = "jacket";
-      if (!afterClose) liveBtn.focus({ preventScroll: true });
+    }
+    if (!afterClose) {
+      if (returnToMatrix && pinnedState) {
+        table.focus({ preventScroll: true });
+      } else if (liveBtn) {
+        liveBtn.focus({ preventScroll: true });
+      }
     }
   }).finally(() => {
     if (seq === transitionSeq) {
@@ -1030,47 +1171,91 @@ function highlightSnapshotRow(vi) {
   }
 }
 
+function shortSubDate(day, startOn) {
+  if (!day) return "";
+  return day.slice(0, 4) === startOn.slice(0, 4)
+    ? day.slice(5)
+    : `'${day.slice(2)}`;
+}
+
+function shortSubWindow(win, startOn) {
+  const s = shortSubDate(win[0], startOn);
+  const e =
+    win[1].slice(0, 4) === win[0].slice(0, 4)
+      ? win[1].slice(5)
+      : `'${win[1].slice(2)}`;
+  return `${s}～${e}`;
+}
+
+function songHasRowInVer(s, i) {
+  return s.charts.some((c) => c.timeline[i]?.[0] === "present");
+}
+
 function snapshotTable(s, autoCollapse) {
   const tutorial = s.tutorial;
   const charts = tutorial && !s.charts.length ? [null] : s.charts;
   const headings = charts
     .map((c) => {
       if (!c) return "<th>定数</th>";
-      const label = c.dualShort ? `${c.d} (${c.dualLabel})` : c.d;
-      return `<th class="${c.d}" style="color:var(--dc)">${escape(label)}</th>`;
+      return `<th class="${c.d}" style="color:var(--dc)">${c.d}</th>`;
     })
     .join("");
 
   const rows = db.versions
     .map(([version, startOn], i) => {
-      let anyActive = false;
+      const anyActive = !tutorial && songHasRowInVer(s, i);
       const cells = charts
         .map((c) => {
           if (tutorial) return "<td>-</td>";
           const cell = c?.timeline[i];
           const isPresent = cell?.[0] === "present";
           const flag = c ? change(c, i) : "";
-          if (isPresent) anyActive = true;
-          const credit = cell?.[4];
           const delta = c?.deltas?.[i] || 0;
-          const tooltipParts = [
-            credit,
-            cell?.[5] ? `标级 ${cell[5]}` : "",
-            delta ? `变动 ${formatDelta(delta)}` : "",
-            cell?.[3] === "hdd_inherited" ? "继承记录" : "",
-          ].filter(Boolean);
-          const titleAttr = credit
-            ? ` title="${escape(credit)}"`
-            : tooltipParts.length
-              ? ` title="${escape(tooltipParts.join(" · "))}"`
-              : "";
+          const hint = c ? buildCellHint(s, c, i) : "";
+          const titleAttr =
+            hint && hint !== "无版本快照" ? ` title="${escape(hint)}"` : "";
           const label = value(cell, c.d === "WE");
-          const cls = flag || (!isPresent ? "nil" : "cell-repeat");
+          const cls = flag || (isPresent ? "cell-repeat" : "nil");
           const deltaSub =
             delta && (flag === "up" || flag === "down")
               ? `<small class="delta-sub">${escape(formatDelta(delta))}</small>`
               : "";
-          return `<td${cls ? ` class="${cls}"` : ""}${titleAttr}>${flags[flag] ? `${flags[flag]} ` : ""}${escape(label)}${deltaSub}</td>`;
+
+          let dateSub = "";
+          if (c) {
+            const verEvents = c.eventsByVer?.get(i) || [];
+            const afWin = aprilFoolsWindowInVer(s, i);
+            if (isPresent) {
+              const midRemoval = midVersionRemoval(s, c, i);
+              const rsEv = verEvents.find((ev) => ev[0] === "rs");
+              const ccDate = c.ccDates?.get(i);
+              if (midRemoval) {
+                dateSub = `<small class="date-sub rem-sub">${escape(shortSubDate(midRemoval, startOn))} 删</small>`;
+              } else if (afWin) {
+                dateSub = `<small class="date-sub">${escape(shortSubWindow(afWin, startOn))}</small>`;
+              } else if (
+                (flag === "first" || flag === "released") &&
+                c.debutVer === i &&
+                c.debutDate &&
+                c.debutDate !== startOn
+              ) {
+                dateSub = `<small class="date-sub">${escape(shortSubDate(c.debutDate, startOn))}</small>`;
+              } else if (rsEv && rsEv[1] !== startOn) {
+                dateSub = `<small class="date-sub">${escape(shortSubDate(rsEv[1], startOn))}</small>`;
+              } else if (ccDate && ccDate !== startOn) {
+                dateSub = `<small class="date-sub">${escape(shortSubDate(ccDate, startOn))}</small>`;
+              }
+            } else if (!s.isAprilFools && c.marks?.[i]?.includes("removed")) {
+              const rmEv = verEvents.find((ev) => ev[0] === "rm");
+              const remD =
+                rmEv?.[1] || (c.removedVer === i ? c.removedDate : "");
+              if (remD && remD !== startOn) {
+                dateSub = `<small class="date-sub rem-sub">${escape(shortSubDate(remD, startOn))} 删</small>`;
+              }
+            }
+          }
+
+          return `<td${cls ? ` class="${cls}"` : ""}${titleAttr}>${flags[flag] ? `${flags[flag]} ` : ""}${escape(label)}${deltaSub}${dateSub}</td>`;
         })
         .join("");
 
@@ -1084,20 +1269,99 @@ function snapshotTable(s, autoCollapse) {
         .filter(Boolean)
         .join(" ");
 
-      return `<tr data-vi="${i}"${trClasses ? ` class="${trClasses}"` : ""}><th>${escape(version)}<span class="ver-year">${startOn.slice(0, 4)}</span></th>${cells}</tr>`;
+      return `<tr data-vi="${i}"${trClasses ? ` class="${trClasses}"` : ""}><th>${escape(version)}<span class="ver-year">${escape(startOn)}</span></th>${cells}</tr>`;
     })
     .join("");
 
   return `<div class="mini"><table><thead><tr><th>日服版本</th>${headings}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function buildChartSummaryCard(c, tutorial) {
+function buildChartTimelineHtml(s, c, tutorial) {
+  if (tutorial) return "";
+  const isDistinctDebut = Boolean(
+    c.debutDate && s.debutDate && c.debutDate !== s.debutDate,
+  );
+  let mainText = "";
+
+  if (c.first === -1) {
+    mainText = "包内未实装";
+  } else if (s.isAprilFools) {
+    const wins = (db.aprilFools || []).filter((w) => w[0] >= c.debutDate);
+    mainText = `初出 ${c.debutDate} · 历年愚人节限时（${wins.length}期）`;
+  } else if (c.removedDate) {
+    mainText = `${c.debutDate}～${c.removedDate} 删除${c.removedInferred ? "（推断）" : ""}`;
+  } else {
+    mainText = `${isDistinctDebut ? "追加" : "配信"} ${c.debutDate}`;
+  }
+
+  const tags = [];
+  for (const ev of c.events || []) {
+    const [kind, rawDate, , meta, evFlag] = ev;
+    const dText = rawDate.includes("..")
+      ? rawDate.replace("..", "～")
+      : rawDate;
+    const inf =
+      evFlag === "i" ? "（推断）" : evFlag === "w" ? "（区间）" : "";
+    if (kind === "rm") {
+      tags.push(
+        `<span class="cdate-tag tag-rm">暂删 ${escape(dText)}${escape(inf)}</span>`,
+      );
+    } else if (kind === "rs") {
+      if (s.from?.[2] === "we_reissue" && meta) {
+        tags.push(
+          `<span class="cdate-tag tag-rs">${escape(meta)}</span>`,
+        );
+      } else if (s.from?.[2] !== "we_reissue") {
+        tags.push(
+          `<span class="cdate-tag tag-rs">↺ 复活 ${escape(dText)}${escape(inf)}</span>`,
+        );
+      }
+    } else if (kind === "go") {
+      tags.push(
+        `<span class="cdate-tag tag-go">通常开放 ${escape(dText)}${escape(inf)}</span>`,
+      );
+    } else if (kind === "cm") {
+      tags.push(
+        `<span class="cdate-tag tag-go">课程 / 段位可玩 ${escape(dText)}${evFlag === "i" ? "（起始日推断）" : ""}</span>`,
+      );
+    } else if (kind === "wt") {
+      tags.push(
+        `<span class="cdate-tag tag-wt">${escape(meta)} · ${escape(dText)}${escape(inf)}</span>`,
+      );
+    } else if (kind === "nr") {
+      const shortD = rawDate.includes("..")
+        ? `${rawDate.slice(0, 7)}～${rawDate.split("..")[1].slice(0, 7)}`
+        : dText;
+      tags.push(
+        `<span class="cdate-tag tag-nr" title="${escape(`谱面修正：${dText}${inf}`)}">修正 ${escape(shortD)}${evFlag === "i" ? "（推断）" : ""}</span>`,
+      );
+    } else if (kind === "nd") {
+      tags.push(
+        `<span class="cdate-tag tag-nd" title="${escape(meta || `署名更新 ${dText}`)}">署名 ${escape(dText)}</span>`,
+      );
+    }
+  }
+
+  if (s.isAprilFools && db.aprilFools) {
+    const wins = db.aprilFools.filter((w) => w[0] >= c.debutDate);
+    for (const [ws, we] of wins) {
+      tags.push(
+        `<span class="cdate-tag tag-af">${escape(`${ws.slice(0, 4)}: ${ws.slice(5)}～${we.slice(5)}`)}</span>`,
+      );
+    }
+  }
+
+  return `<div class="card-dates"><span class="cdate-main${isDistinctDebut ? " is-distinct" : ""}">${escape(mainText)}</span>${tags.length ? `<div class="cdate-tags">${tags.join("")}</div>` : ""}</div>`;
+}
+
+function buildChartSummaryCard(s, c, tutorial) {
   const latestIdx = db.versions.length - 1;
   const latestCell = c.timeline[latestIdx];
-  const isRetired = !tutorial && c.last !== -1 && latestCell?.[0] !== "present";
-  const dualHtml = c.dualLabel
-    ? ` <span class="dual-tag">· ${escape(c.dualLabel)}</span>`
-    : "";
+  const isRetired =
+    !tutorial &&
+    c.last !== -1 &&
+    latestCell?.[0] !== "present" &&
+    !s.isAprilFools;
 
   let lvBadge = "";
   let heroVal = "—";
@@ -1113,6 +1377,8 @@ function buildChartSummaryCard(c, tutorial) {
           : `<span class="card-lv">★${escape(lastPresent[1] ?? "")}</span>`;
         if (c.weVariants.length > 1) {
           rangeHtml = `<span class="card-range">${escape(c.weVariants.join(" → "))}</span>`;
+        } else if (s.isAprilFools) {
+          rangeHtml = '<span class="card-range range-cn">愚人节限定</span>';
         } else if (isRetired) {
           rangeHtml = '<span class="card-range range-cn">已结束配信</span>';
         }
@@ -1136,7 +1402,7 @@ function buildChartSummaryCard(c, tutorial) {
         rangeHtml = `<span class="card-range" title="历代范围 ${formatConst(c.minVal)}–${formatConst(c.maxVal)}">${escape(spanLabel)}</span>`;
       } else if (isRetired) {
         rangeHtml = `<span class="card-range range-cn">终版 ${escape(SHORT_VER[db.versions[c.last][0]] || db.versions[c.last][0])}</span>`;
-      } else if (c.first === latestIdx) {
+      } else if (c.debutVer === latestIdx && !s.from) {
         rangeHtml = '<span class="card-range range-cn">本代新谱</span>';
       } else {
         rangeHtml = '<span class="card-range range-cn">历代恒定</span>';
@@ -1145,6 +1411,8 @@ function buildChartSummaryCard(c, tutorial) {
       rangeHtml = '<span class="card-range range-cn">未实装</span>';
     }
   }
+
+  const timelineHtml = buildChartTimelineHtml(s, c, tutorial);
 
   const ndHtml = c.designers.length
     ? c.designers
@@ -1157,13 +1425,14 @@ function buildChartSummaryCard(c, tutorial) {
 
   return `<div class="detailmeta ${c.d}${isRetired ? " card-retired" : ""}">
     <div class="card-top">
-      <b class="detail-diff ${c.d}">${escape(names[c.d])}${dualHtml}</b>
+      <b class="detail-diff ${c.d}">${escape(names[c.d])}</b>
       ${lvBadge}
     </div>
     <div class="card-hero">
       <span class="detail-const">${heroVal}</span>
       ${rangeHtml}
     </div>
+    ${timelineHtml}
     <div class="nd-list">${ndHtml}</div>
   </div>`;
 }
@@ -1336,8 +1605,24 @@ function mountTrajectoryChart(container, s) {
     currentVi = Math.min(plotGeom.domEnd, Math.max(plotGeom.domStart, vi));
     readout.replaceChildren();
     const [vName, startOn] = db.versions[currentVi];
+    let verDateLabel = startOn;
+    const midDates = new Set();
+    for (const c of activeCharts) {
+      if (c.timeline[currentVi]?.[0] !== "present") continue;
+      if (currentVi === c.first && c.debutVer === currentVi && c.debutDate) {
+        midDates.add(c.debutDate);
+      } else if (c.ccDates?.has(currentVi)) {
+        midDates.add(c.ccDates.get(currentVi));
+      } else {
+        const rsEv = c.eventsByVer?.get(currentVi)?.find((ev) => ev[0] === "rs");
+        midDates.add(rsEv ? rsEv[1] : startOn);
+      }
+    }
+    if (midDates.size === 1) {
+      verDateLabel = [...midDates][0];
+    }
     const verNode = document.createElement("strong");
-    verNode.textContent = `${vName} (${startOn.slice(0, 4)})`;
+    verNode.textContent = `${vName} (${verDateLabel})`;
     readout.append(verNode);
 
     let shown = 0;
@@ -1354,7 +1639,7 @@ function mountTrajectoryChart(container, s) {
       sw.className = `traj-swatch${c.d === "ULT" ? " swatch-ult" : ""}`;
       sw.style.background = color;
       const lbl = document.createElement("span");
-      lbl.textContent = c.dualShort ? `${c.d}·${c.dualShort}` : c.d;
+      lbl.textContent = c.d;
       const val = document.createElement("strong");
       const d = c.deltas[currentVi];
       val.textContent = `${formatConst(cell[1])}${d ? ` (${formatDelta(d)})` : ""}`;
@@ -1400,7 +1685,7 @@ function mountTrajectoryChart(container, s) {
       row.className = "traj-chain-row";
       const diffBadge = document.createElement("b");
       diffBadge.className = `traj-chain-diff ${c.d}`;
-      diffBadge.textContent = c.dualShort ? `${c.d}·${c.dualShort}` : c.d;
+      diffBadge.textContent = c.d;
       row.append(diffBadge);
 
       const steps = [];
@@ -1431,6 +1716,13 @@ function mountTrajectoryChart(container, s) {
         btn.className = `traj-step${dirCls}`;
         const vName = db.versions[st.i][0];
         const shortV = SHORT_VER[vName] || vName;
+        const rsEv = c.eventsByVer?.get(st.i)?.find((ev) => ev[0] === "rs");
+        const stepDate =
+          st.i === c.first
+            ? c.debutDate || db.versions[st.i][1]
+            : rsEv
+              ? rsEv[1]
+              : constChangeDate(c, st.i);
         const verSpan = document.createElement("span");
         verSpan.className = "step-ver";
         verSpan.textContent = shortV;
@@ -1438,7 +1730,12 @@ function mountTrajectoryChart(container, s) {
         valSpan.className = "step-val";
         const prefix = st.delta > 0 ? "▲" : st.delta < 0 ? "▼" : "";
         valSpan.textContent = `${prefix}${formatConst(st.val)}`;
-        btn.title = `${vName} · 定数 ${formatConst(st.val)}${st.delta ? ` (${formatDelta(st.delta)})` : " (初出)"}`;
+        const stepKind = st.delta
+          ? `（${formatDelta(st.delta)}）`
+          : rsEv
+            ? "（复活）"
+            : "（初出）";
+        btn.title = `${vName} · ${stepDate} · 定数 ${formatConst(st.val)}${stepKind}`;
         btn.append(verSpan, valSpan);
         btn.onclick = () => {
           if (
@@ -1700,7 +1997,6 @@ function mountTrajectoryChart(container, s) {
         path.setAttribute("stroke-width", c.d === "ULT" ? "2.4" : "2.1");
         path.setAttribute("stroke-linecap", "round");
         path.setAttribute("stroke-linejoin", "round");
-        if (c.dualShort === "旧") path.setAttribute("stroke-dasharray", "4 3");
         svg.append(path);
       }
 
@@ -1766,7 +2062,7 @@ function mountTrajectoryChart(container, s) {
       }
 
       if (lastPt) {
-        const seriesName = c.dualShort ? `${c.d}·${c.dualShort}` : c.d;
+        const seriesName = c.d;
         const item = {
           vi: lastPt.i,
           origY: lastPt.py,
@@ -1830,7 +2126,7 @@ function mountTrajectoryChart(container, s) {
       svg.append(et);
     }
 
-    // Mid-plot discontinued series labels (e.g. retired 旧谱 ending at v11):
+    // Mid-plot discontinued series labels (e.g. charts removed before NEW):
     // Anchor left of termination when ending right before v12 NEW so they never cross the NEW line
     for (const lbl of midLabels) {
       lbl.y = Math.min(maxY - 2, Math.max(minY + 4, lbl.origY - 8));
@@ -2101,27 +2397,51 @@ function mountTrajectoryChart(container, s) {
 
 function buildDossierKpis(s, activeVersCount) {
   if (s.tutorial) {
-    return '<div class="dossier-kpis"><span class="kpi-chip">类型 <strong>新手教程</strong></span><span class="kpi-chip">常驻定数 <strong>无记录</strong></span></div>';
+    return `<div class="dossier-kpis"><span class="kpi-chip">类型 <strong>新手教程</strong></span><span class="kpi-chip">初出 <strong>${escape(s.debutDate || "2015-07-16")}</strong></span><span class="kpi-chip">常驻定数 <strong>无记录</strong></span></div>`;
   }
   const chips = [];
-  if (s.firstVer !== -1) {
-    const [vName, startOn] = db.versions[s.firstVer];
-    const earliestSameNum = db.minNumFirstVer.get(s.num);
-    if (
-      !s.isWeOnly &&
-      earliestSameNum != null &&
-      earliestSameNum < s.firstVer
-    ) {
-      const [origVer] = db.versions[earliestSameNum];
+  const trueDebutVi = s.debutVer !== -1 ? s.debutVer : s.firstVer;
+  if (trueDebutVi !== -1) {
+    const [origVer] = db.versions[trueDebutVi];
+    if (s.from?.[2] === "we_reissue") {
       chips.push(
-        `<span class="kpi-chip">本条初出 <strong>${escape(vName)}</strong>（曲目 ${escape(origVer)}）</span>`,
+        `<span class="kpi-chip">再录配信 <strong>${escape(origVer)} · ${escape(s.debutDate)}</strong></span>`,
       );
     } else {
       chips.push(
-        `<span class="kpi-chip">初出 <strong>${escape(vName)}</strong> (${startOn.slice(0, 4)})</span>`,
+        `<span class="kpi-chip">初出 <strong>${escape(origVer)} · ${escape(s.debutDate)}</strong></span>`,
+      );
+    }
+  } else if (s.debutDate) {
+    chips.push(
+      `<span class="kpi-chip">曲目初出 <strong>${escape(s.debutDate)}</strong></span>`,
+    );
+  }
+
+  if (
+    !s.isAprilFools &&
+    s.from?.[2] !== "we_reissue"
+  ) {
+    const rsDates = [
+      ...new Set(
+        s.charts.flatMap((c) =>
+          (c.events || []).filter((ev) => ev[0] === "rs").map((ev) => ev[1]),
+        ),
+      ),
+    ];
+    if (rsDates.length) {
+      chips.push(
+        `<span class="kpi-chip">复活 <strong>${escape(rsDates[rsDates.length - 1])}</strong></span>`,
       );
     }
   }
+
+  if (s.removedDate) {
+    chips.push(
+      `<span class="kpi-chip">删除 <strong>${escape(s.removedDate)}${s.removedInferred ? "（推断）" : ""}</strong></span>`,
+    );
+  }
+
   chips.push(
     `<span class="kpi-chip">收录版本 <strong>${activeVersCount} / ${db.versions.length}</strong></span>`,
   );
@@ -2160,9 +2480,10 @@ function buildDossierKpis(s, activeVersCount) {
   return `<div class="dossier-kpis">${chips.join("")}</div>`;
 }
 
-function openSong(s, button) {
+function openSong(s, button, { fromMatrixKey = false } = {}) {
   if (!s) return;
   openedSongId = s.id;
+  openedFromMatrixKey = fromMatrixKey;
   const seq = ++transitionSeq;
   const btnCover = button?.querySelector(".cover");
   if (btnCover) btnCover.style.viewTransitionName = "jacket";
@@ -2176,11 +2497,11 @@ function openSong(s, button) {
 
     const statusPill = s.tutorial
       ? '<span class="meta-pill pill-cn">教程曲目</span>'
-      : s.firstVer === -1
-        ? '<span class="meta-pill pill-cn">包内未实装记录</span>'
+      : s.isAprilFools
+        ? `<span class="meta-pill status-af">愚人节限定 · ${s.hasCourse ? "曾入课程 / 段位" : "历年4月限时"}</span>`
         : s.isActive
           ? `<span class="meta-pill status-active">${escape(db.versions.at(-1)[0])} 现役</span>`
-          : '<span class="meta-pill status-archived">历史收录 · 已删除</span>';
+          : `<span class="meta-pill status-archived">已删除${s.removedDate ? ` · ${escape(s.removedDate)}${s.removedInferred ? "（推断）" : ""}` : ""}</span>`;
 
     $("modalCrumb").innerHTML =
       `<span class="genre-pill" lang="ja">${escape(s.genres.join(" / "))}</span>` +
@@ -2213,6 +2534,16 @@ function openSong(s, button) {
       ? `<div class="profile-alias">索引读音 / 别名：<span lang="ja">${escape(distinctAliases.join(" · "))}</span></div>`
       : "";
 
+    const creditsHtml = (s.credits || [])
+      .map(
+        ([name, until]) =>
+          `<div class="profile-alias">曾用署名：<span lang="ja">${escape(name)}</span>（${escape(until)} 起改为现署名）</div>`,
+      )
+      .join("");
+    const oldNumHtml = s.nums
+      ? `<div class="profile-alias">曾用曲目编号：${s.nums.map((n) => `#${n}`).join("、")}</div>`
+      : "";
+
     const longArtist = (s.artist || "").length > 105;
     const artistHtml = s.artist
       ? `<div class="profile-artist${longArtist ? " clamped" : ""}" id="modalArtist" lang="ja" title="${escape(s.artist)}">${escape(s.artist)}</div>${longArtist ? '<button type="button" class="artist-more" id="toggleArtist">展开全部出演者</button>' : ""}`
@@ -2221,7 +2552,7 @@ function openSong(s, button) {
     let activeVersCount = 0;
     let inactiveVersCount = 0;
     for (let i = 0; i < db.versions.length; i++) {
-      const active = s.charts.some((c) => c.timeline[i]?.[0] === "present");
+      const active = songHasRowInVer(s, i);
       if (active) activeVersCount++;
       else inactiveVersCount++;
     }
@@ -2231,7 +2562,7 @@ function openSong(s, button) {
     const kpisHtml = buildDossierKpis(s, activeVersCount);
 
     const chartsHtml = s.charts.length
-      ? `<div class="chart-grid" data-count="${s.charts.length}">${s.charts.map((c) => buildChartSummaryCard(c, s.tutorial)).join("")}</div>`
+      ? `<div class="chart-grid" data-count="${s.charts.length}">${s.charts.map((c) => buildChartSummaryCard(s, c, s.tutorial)).join("")}</div>`
       : '<div class="chart-grid" data-count="0"><div class="detailmeta">无常驻谱面记录</div></div>';
 
     const snapToggleHtml =
@@ -2243,7 +2574,7 @@ function openSong(s, button) {
       : "";
 
     $("detail").innerHTML =
-      `<section class="profile" data-genre="${escape(genre)}">${cover(s)}<div class="profile-body"><h2 id="modalTitle" lang="ja">${escape(s.title)}</h2>${artistHtml}${aliasHtml}${kpisHtml}</div></section>` +
+      `<section class="profile" data-genre="${escape(genre)}">${cover(s)}<div class="profile-body"><h2 id="modalTitle" lang="ja">${escape(s.title)}</h2>${artistHtml}${creditsHtml}${oldNumHtml}${aliasHtml}${kpisHtml}</div></section>` +
       `<div class="modal-links-mobile">${linksInner}</div>` +
       `<div class="dossier-head"><h3>谱面与谱师</h3><span class="dossier-sub">点击谱师名可筛选同谱师全部谱面</span></div>${chartsHtml}` +
       `<div id="trajHost"></div>` +
@@ -2290,7 +2621,6 @@ async function init() {
   ]);
   db = catalog;
   db.songMap = new Map();
-  db.minNumFirstVer = new Map();
 
   const latestIdx = db.versions.length - 1;
   const [latest, , lastDay] = db.versions[latestIdx];
@@ -2309,14 +2639,27 @@ async function init() {
     db.songMap.set(s.id, s);
     s.tutorial = tutorialIds.has(s.id);
     s.sdvx = sdvxLinks[s.id];
-    s.search = norm(
-      [s.title, s.artist.trim(), s.num, ...s.aliases].join("\n"),
-    );
+    s.debutDate = s.r || "";
+    s.debutVer = verIndexOfDate(s.debutDate);
+    s.removedDate = s.x || "";
+    s.removedInferred = s.xe === "i";
+    s.isAprilFools = Boolean(s.af);
+    s.hasCourse = s.charts.some((c) => c.e?.some((ev) => ev[0] === "cm"));
 
-    const diffCounts = new Map();
-    for (const c of s.charts) {
-      diffCounts.set(c.d, (diffCounts.get(c.d) || 0) + 1);
-    }
+    s.search = norm(
+      [
+        s.title,
+        s.artist.trim(),
+        s.num,
+        ...(s.nums || []),
+        s.debutDate,
+        s.removedDate,
+        ...s.aliases,
+        ...(s.credits || []).map(([name]) => name),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
 
     let songFirst = Infinity,
       songLast = -1;
@@ -2355,10 +2698,26 @@ async function init() {
         }
       }
 
+      c.debutDate = c.r || s.debutDate;
+      c.debutVer = verIndexOfDate(c.debutDate);
+      c.removedDate = c.x || s.removedDate;
+      c.removedVer = verIndexOfDate(c.removedDate);
+      c.removedInferred = !c.x && s.removedInferred;
+
+      c.events = c.e || [];
+      c.eventsByVer = new Map();
+      c.ccDates = new Map();
+      for (const ev of c.events) {
+        const vi = ev[2];
+        if (!c.eventsByVer.has(vi)) c.eventsByVer.set(vi, []);
+        c.eventsByVer.get(vi).push(ev);
+        if (ev[0] === "cc") c.ccDates.set(vi, ev[1]);
+      }
+
       c.weVariants = weTags;
       c.minVal = minVal === Infinity ? null : minVal;
       c.maxVal = maxVal === -Infinity ? null : maxVal;
-      c.flags = db.versions.map((_, i) => computeFlag(c, i));
+      c.flags = db.versions.map((_, i) => computeFlag(c, i, s));
       c.deltas = db.versions.map((_, i) => {
         if (c.d === "WE" || i === c.first) return 0;
         const cell = c.timeline[i];
@@ -2373,16 +2732,12 @@ async function init() {
         return cell[1] - prev[1];
       });
 
-      if (diffCounts.get(c.d) > 1) {
-        const isOld = c.first !== -1 && c.last < 12;
-        c.dualLabel = isOld ? "旧谱" : "NEW~";
-        c.dualShort = isOld ? "旧" : "新";
-      } else {
-        c.dualLabel = "";
-        c.dualShort = "";
-      }
-
-      c.search = norm([...c.designers, ...weTags].join("\n"));
+      const evDates = c.events.map((ev) => ev[1]);
+      c.search = norm(
+        [...c.designers, ...weTags, c.debutDate, c.removedDate, ...evDates]
+          .filter(Boolean)
+          .join("\n"),
+      );
 
       if (c.first !== -1 && c.first < songFirst) songFirst = c.first;
       if (c.last > songLast) songLast = c.last;
@@ -2390,15 +2745,14 @@ async function init() {
 
     s.firstVer = songFirst === Infinity ? -1 : songFirst;
     s.lastVer = songLast;
-    if (!s.tutorial && !s.isWeOnly && s.firstVer !== -1) {
-      const prevMin = db.minNumFirstVer.get(s.num);
-      if (prevMin == null || s.firstVer < prevMin) {
-        db.minNumFirstVer.set(s.num, s.firstVer);
-      }
-    }
     s.isActive =
       !s.tutorial &&
       s.charts.some((c) => c.timeline[latestIdx]?.[0] === "present");
+
+    s.isLatestNew =
+      !s.tutorial &&
+      s.firstVer === latestIdx &&
+      s.charts.some((c) => c.marks?.[latestIdx]?.includes("released"));
 
     s.disambig = "";
     s.disambigHasSpan = false;
@@ -2420,19 +2774,7 @@ async function init() {
       }
     } else if (!s.tutorial && normalTitleCounts.get(s.title) > 1) {
       s.disambig = shortSpan;
-      s.disambigHasSpan = s.firstVer === -1;
     }
-  }
-
-  for (const s of db.songs) {
-    const earliestForNum = s.isWeOnly
-      ? s.firstVer
-      : (db.minNumFirstVer.get(s.num) ?? s.firstVer);
-    s.isLatestNew =
-      !s.tutorial &&
-      s.firstVer === latestIdx &&
-      earliestForNum === latestIdx &&
-      s.charts.some((c) => c.marks?.[latestIdx]?.includes("released"));
   }
 
   options(
@@ -2583,6 +2925,7 @@ function nodeLabelForGroup(g, sort) {
         : "—";
   }
   if (sort === "debutDesc" || sort === "debutAsc") {
+    if (g.s.debutDate) return `'${g.s.debutDate.slice(2, 7).replace("-", ".")}`;
     if (g.s.firstVer === -1) return "—";
     const vn = db.versions[g.s.firstVer][0];
     return SHORT_VER[vn] || vn.slice(0, 4);
@@ -2752,12 +3095,16 @@ function renderVerticalPreview(targetGi, clientY) {
         meta.className = "vp-meta";
         const badge = document.createElement("span");
         badge.className = "vp-badge";
+        const debutVi =
+          g.s.debutVer !== -1 ? g.s.debutVer : g.s.firstVer;
         const verShort =
-          g.s.firstVer !== -1
-            ? SHORT_VER[db.versions[g.s.firstVer][0]] ||
-              db.versions[g.s.firstVer][0]
+          debutVi !== -1
+            ? SHORT_VER[db.versions[debutVi][0]] ||
+              db.versions[debutVi][0]
             : "未实装";
-        badge.textContent = `${groupQuickBadge(g)} · ${verShort}`;
+        badge.textContent = g.s.debutDate
+          ? `${groupQuickBadge(g)} · ${verShort} ${g.s.debutDate}`
+          : `${groupQuickBadge(g)} · ${verShort}`;
 
         const pos = document.createElement("span");
         pos.className = "vp-pos";
@@ -3339,7 +3686,8 @@ table.addEventListener("keydown", (e) => {
     e.preventDefault();
     if (e.key === "Enter" && pinnedState) {
       const song = db?.songMap.get(pinnedState.sid);
-      if (song) openSong(song, findLiveSongButton(song.id));
+      if (song)
+        openSong(song, findLiveSongButton(song.id), { fromMatrixKey: true });
     } else if (e.key === " " && pinnedState) {
       clearCellInspector(true);
     } else {

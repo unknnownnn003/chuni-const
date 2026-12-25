@@ -1,0 +1,2976 @@
+{
+  "cutoff": "2026-12-09",
+  "aprilFoolsWindows": [
+    [
+      "2016-04-01",
+      "2016-04-06",
+      "2016-04-07"
+    ],
+    [
+      "2017-03-31",
+      "2017-04-05",
+      "2017-04-06"
+    ],
+    [
+      "2018-04-01",
+      "2018-04-04",
+      "2018-04-05"
+    ],
+    [
+      "2019-04-01",
+      "2019-04-10",
+      "2019-04-11"
+    ],
+    [
+      "2020-06-18",
+      "2020-07-15",
+      "2020-07-16"
+    ],
+    [
+      "2021-04-01",
+      "2021-04-07",
+      "2021-04-08"
+    ],
+    [
+      "2022-04-01",
+      "2022-04-13",
+      "2022-04-14"
+    ],
+    [
+      "2023-04-01",
+      "2023-04-12",
+      "2023-04-13"
+    ],
+    [
+      "2024-04-01",
+      "2024-05-08",
+      "2024-05-09"
+    ],
+    [
+      "2025-04-01",
+      "2025-04-09",
+      "2025-04-10"
+    ],
+    [
+      "2026-04-01",
+      "2026-05-13",
+      "2026-05-14"
+    ]
+  ],
+  "aprilFoolsSongs": [
+    "2:8025:1",
+    "2:8078:1",
+    "2:8116:1",
+    "2:8146:1",
+    "2:8180:1",
+    "2:8181:1",
+    "2:8206:1",
+    "sdhd:A161:LUMINOUS:2:8259",
+    "sdhd:A161:LUMINOUS:2:8260",
+    "sdhd:A161:LUMINOUS:2:8273",
+    "sdhd:A161:LUMINOUS:2:8274",
+    "sdhd:A161:VERSE:2:8302",
+    "sdhd:A281:X-VERSE-X:2:8321"
+  ],
+  "courseAvailability": {
+    "2:8025:1": {
+      "spans": [
+        [
+          "2017-05-11",
+          "2022-10-12"
+        ],
+        [
+          "2022-12-22",
+          "2023-12-13"
+        ],
+        [
+          "2024-03-21",
+          "2024-12-11"
+        ]
+      ],
+      "source": "https://silentblue.remywiki.com/CHUNITHM:Course_Mode/AIR_PLUS (Crazy -II- Set) ; https://silentblue.remywiki.com/Help_me,_Arin! ; wikiwiki クラス認定(SUN) 2022/12/22 復活 ; wikiwiki クラス認定(LUMINOUS) 2024/3/21 復活 ; wikiwiki CHUNITHM VERSE情報まとめ (停止)"
+    },
+    "2:8078:1": {
+      "spans": [
+        [
+          "2017-11-22",
+          "2022-10-12"
+        ],
+        [
+          "2022-12-22",
+          "2023-12-13"
+        ],
+        [
+          "2024-03-21",
+          "2024-12-11"
+        ]
+      ],
+      "source": "https://silentblue.remywiki.com/CHUNITHM:Course_Mode/STAR (Crazy No.3 Set) ; https://silentblue.remywiki.com/Anepettan ; wikiwiki クラス認定(SUN) 2022/12/22 復活 ; wikiwiki クラス認定(LUMINOUS) 2024/3/21 復活 ; wikiwiki CHUNITHM VERSE情報まとめ (停止)"
+    },
+    "2:8116:1": {
+      "spans": [
+        [
+          "2018-10-25",
+          "2022-10-12"
+        ],
+        [
+          "2022-12-22",
+          "2023-12-13"
+        ],
+        [
+          "2024-03-21",
+          "2024-12-11"
+        ]
+      ],
+      "startEvidence": "inferred",
+      "source": "AMAZON launch notice adds courses without naming them (chunithm.sega.jp/news/2018-10-25) ; wikiwiki コースモード（AMAZON） イロドリミドリ Crazy Set ; https://silentblue.remywiki.com/April_Fools_events ; wikiwiki クラス認定(SUN) 2022/12/22 復活 ; wikiwiki クラス認定(LUMINOUS) 2024/3/21 復活 ; wikiwiki CHUNITHM VERSE情報まとめ (停止)"
+    }
+  },
+  "releaseBackfills": {
+    "sdhd:A000:SUN PLUS:0:2349": {
+      "date": "2023-03-23",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/4475/ ; Music.xml releaseDate=20230323"
+    },
+    "sdhd:A000:SUN PLUS:0:2365": {
+      "date": "2023-04-26",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/4790/ ; Music.xml releaseDate=20230426"
+    },
+    "sdhd:A000:SUN PLUS:0:2372": {
+      "date": "2023-03-23",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/4726/ ; Music.xml releaseDate=20230323"
+    },
+    "sdhd:A000:LUMINOUS:0:2463": {
+      "date": "2023-09-28",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/5920/ ; Music.xml releaseDate=20230928"
+    },
+    "sdhd:A000:LUMINOUS:0:2466": {
+      "date": "2023-10-12",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/5994/ ; Music.xml releaseDate=20231012"
+    },
+    "sdhd:A000:LUMINOUS:0:2480": {
+      "date": "2023-11-09",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "https://info-chunithm.sega.jp/6052/ ; Music.xml releaseDate=20231109"
+    },
+    "sdhd:A000:NEW:2:8228": {
+      "date": "2021-11-04",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "WE chart released 2021-11-04"
+    },
+    "sdhd:A001:SUN:2:8250": {
+      "date": "2022-10-13",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "https://info-chunithm.sega.jp/3043/"
+    },
+    "sdhd:A141:SUN:2:8257": {
+      "date": "2023-02-09",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "https://info-chunithm.sega.jp/4261/"
+    },
+    "sdhd:A001:SUN PLUS:2:8262": {
+      "date": "2023-05-11",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "https://info-chunithm.sega.jp/4841/"
+    },
+    "sdhd:A141:LUMINOUS:2:8276": {
+      "date": "2024-02-08",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "https://info-chunithm.sega.jp/6673/"
+    },
+    "sdhd:A001:LUMINOUS:2:8279": {
+      "date": "2023-12-14",
+      "diffs": [
+        "SONG"
+      ],
+      "source": "https://info-chunithm.sega.jp/6208/"
+    },
+    "1:50:1": {
+      "date": "2015-07-16",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "CHUNITHM launch tutorial ; Music.xml releaseDate=20150716"
+    },
+    "1:81:1": {
+      "date": "2015-07-16",
+      "diffs": [
+        "SONG",
+        "BAS",
+        "ADV",
+        "EXP",
+        "MAS"
+      ],
+      "source": "CHUNITHM launch Master tutorial ; Music.xml releaseDate=20150716"
+    }
+  },
+  "releaseCorrections": {
+    "2:8181:1": {
+      "oldDate": "2020-06-11",
+      "newDate": "2020-06-18",
+      "source": "HDD releaseDate=20200618 (SDHD_2.30:A161) ; sdvx songs_weuso.json ; wikiwiki"
+    }
+  },
+  "mergedSongs": [
+    {
+      "into": "1:50:1",
+      "from": "sdhd:A000:NEW:1:50",
+      "date": "2021-11-04",
+      "kind": "tutorial"
+    },
+    {
+      "into": "1:81:1",
+      "from": "sdhd:A000:NEW:1:81",
+      "date": "2021-11-04",
+      "kind": "tutorial"
+    },
+    {
+      "into": "0:343:1",
+      "from": "sdhd:A132:NEW:0:343",
+      "date": "2022-01-20",
+      "kind": "restored"
+    },
+    {
+      "into": "0:668:1",
+      "from": "sdhd:A000:NEW PLUS:0:668",
+      "date": "2022-04-14",
+      "kind": "credit"
+    },
+    {
+      "into": "0:1030:1",
+      "from": "sdhd:A000:NEW:0:1030",
+      "date": "2021-11-04",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A000:NEW:0:2013",
+      "from": "sdhd:A000:NEW PLUS:0:2013",
+      "date": "2022-04-14",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A000:NEW:0:2016",
+      "from": "sdhd:A000:NEW PLUS:0:2016",
+      "date": "2022-04-14",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A001:LUMINOUS:0:2549",
+      "from": "sdhd:A000:X-VERSE-X:0:2549",
+      "date": "2025-12-11",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A171:VERSE:0:2719",
+      "from": "sdhd:A000:X-VERSE:0:2719",
+      "date": "2025-07-16",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A131:VERSE:0:2793",
+      "from": "sdhd:A000:MATE:0:2793",
+      "date": "2026-07-02",
+      "kind": "credit"
+    },
+    {
+      "into": "sdhd:A001:X-VERSE:0:2818",
+      "from": "sdhd:A000:X-VERSE-X:0:2818",
+      "date": "2025-12-11",
+      "kind": "credit"
+    },
+    {
+      "into": "0:808:1",
+      "from": "0:723:1",
+      "date": "2019-06-06",
+      "kind": "renumbered",
+      "source": "https://wikiwiki.jp/chunithmwiki/GO ; https://silentblue.remywiki.com/GO ; https://web.archive.org/web/20191019114447id_/https://chunithm.sega.jp/news/2019-10-11/"
+    }
+  ],
+  "droppedPackageStubs": {
+    "sdhd:A000:NEW:0:999": "0:999:1",
+    "sdhd:A001:SUN:0:2260": "sdhd:A101:SUN:0:2260",
+    "sdhd:A001:X-VERSE-X:0:2917": "sdhd:A251:X-VERSE-X:0:2917"
+  },
+  "mergedCharts": {
+    "0:835:1": "MAS",
+    "0:899:1": "MAS",
+    "0:904:1": "MAS",
+    "0:1011:1": "EXP",
+    "0:1012:1": "EXP",
+    "0:1031:1": "MAS",
+    "0:1033:1": "MAS",
+    "0:1050:1": "MAS"
+  },
+  "inheritedDebutCells": [
+    {
+      "version": "SUN",
+      "from": "2023-03-23",
+      "source": "Final SUN OPTs missing from the HDD snapshot ; no constant changed at SUN PLUS launch (wikiwiki 楽曲レベル変更一覧(NEW～))"
+    },
+    {
+      "version": "SUN PLUS",
+      "from": "2023-09-28",
+      "source": "Final SUN PLUS OPTs missing from the HDD snapshot ; no constant changed at LUMINOUS launch (wikiwiki 楽曲レベル変更一覧(NEW～))"
+    }
+  ],
+  "weCrossIdRevivals": {
+    "sdhd:A001:X-VERSE:2:8306": {
+      "prevId": "2:8009:1",
+      "origDate": "2016-02-18",
+      "revivedDate": "2025-07-16",
+      "source": "https://info-chunithm.sega.jp/10025/"
+    },
+    "sdhd:A094:X-VERSE:2:8309": {
+      "prevId": "2:8008:1",
+      "origDate": "2016-05-26",
+      "revivedDate": "2025-09-18",
+      "source": "https://info-chunithm.sega.jp/10544/"
+    },
+    "sdhd:A001:MATE:2:8329": {
+      "prevId": "2:8085:1",
+      "origDate": "2017-06-22",
+      "revivedDate": "2026-07-02",
+      "source": "https://info-chunithm.sega.jp/12155/"
+    }
+  },
+  "normalRemovalPatches": {
+    "sdhd:A000:NEW:0:2039": {
+      "date": "2024-06-20",
+      "source": "https://info-chunithm.sega.jp/7516/ ; sdvx songs_del.json"
+    },
+    "sdhd:A000:NEW PLUS:0:2173": {
+      "date": "2024-12-12",
+      "source": "https://info-chunithm.sega.jp/8774/ ; sdvx songs_del.json"
+    },
+    "sdhd:A061:SUN PLUS:0:2419": {
+      "date": "2023-12-14",
+      "source": "https://info-chunithm.sega.jp/6197/ ; sdvx songs_del.json"
+    },
+    "sdhd:A062:NEW PLUS:0:2213": {
+      "oldDate": "2024-07-19",
+      "date": "2024-07-18",
+      "source": "https://info-chunithm.sega.jp/7946/ ; pkg:SDHD_2.25:A072"
+    }
+  },
+  "ultimaRemovalPatches": {
+    "0:343:1": {
+      "date": "2024-06-20",
+      "source": "https://info-chunithm.sega.jp/7516/"
+    },
+    "0:417:1": {
+      "date": "2022-10-13",
+      "source": "https://info-chunithm.sega.jp/3306/"
+    }
+  },
+  "normalRestorationPatches": {
+    "0:203:1": {
+      "removedDate": "2021-01-21",
+      "restoredDate": "2021-11-04",
+      "source": "https://info-chunithm.sega.jp/1151/"
+    },
+    "0:306:1": {
+      "removedDate": "2021-01-21",
+      "oldRestoredDate": "2021-12-05",
+      "restoredDate": "2021-12-09",
+      "source": "https://info-chunithm.sega.jp/1352/"
+    },
+    "0:204:1": {
+      "removedDate": "2021-01-21",
+      "restoredDate": "2022-01-06",
+      "source": "https://info-chunithm.sega.jp/1438/"
+    },
+    "0:385:1": {
+      "removedDate": "2021-01-21",
+      "restoredDate": "2022-02-03",
+      "source": "https://info-chunithm.sega.jp/1633/"
+    },
+    "0:233:1": {
+      "removedDate": "2021-01-21",
+      "restoredDate": "2022-03-03",
+      "source": "https://info-chunithm.sega.jp/1812/"
+    },
+    "0:232:1": {
+      "removedDate": "2021-01-21",
+      "restoredDate": "2022-04-01",
+      "source": "https://info-chunithm.sega.jp/1913/"
+    },
+    "0:343:1": {
+      "removedDate": "2019-10-24",
+      "restoredDate": "2022-01-20",
+      "source": "https://info-chunithm.sega.jp/1489/"
+    },
+    "sdhd:A103:MATE:0:3069": {
+      "removedDate": "2026-11-01",
+      "restoredDate": "2026-12-04",
+      "source": "wikiwiki 狂命 (2026/11/1 15:00～2026/12/3 一時配信停止 ; KoP 予選 2026/12/4 再開)"
+    }
+  },
+  "generalOpenPatches": [
+    {
+      "songId": "0:298:1",
+      "diff": "ULT",
+      "date": "2024-06-20",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/7516/"
+    },
+    {
+      "songId": "0:807:1",
+      "diff": "ULT",
+      "date": "2024-06-20",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/7516/"
+    },
+    {
+      "songId": "0:173:1",
+      "diff": "ULT",
+      "date": "2024-12-12",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/8774/"
+    },
+    {
+      "songId": "0:99:1",
+      "diff": "ULT",
+      "date": "2024-12-12",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/8774/"
+    },
+    {
+      "songId": "0:455:1",
+      "diff": "ULT",
+      "date": "2024-12-12",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/8774/"
+    },
+    {
+      "songId": "sdhd:A001:VERSE:0:2712",
+      "diff": "ULT",
+      "date": "2025-01-23",
+      "evidence": "exact",
+      "source": "UNLOCK CHALLENGE ; wikiwiki"
+    },
+    {
+      "songId": "0:35:1",
+      "diff": "ULT",
+      "date": "2025-07-16",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/10018/"
+    },
+    {
+      "songId": "sdhd:A000:NEW:0:2024",
+      "diff": "ULT",
+      "date": "2025-07-16",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/10018/"
+    },
+    {
+      "songId": "0:27:1",
+      "diff": "ULT",
+      "date": "2025-07-16",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/10018/"
+    },
+    {
+      "songId": "0:53:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:59:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:73:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:76:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:145:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:230:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:288:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:399:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:438:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:1101:1",
+      "diff": "ULT",
+      "date": "2025-10-30",
+      "evidence": "exact",
+      "source": "CHUNITHM 10th Anniversary 大正義祭 general open ; wikiwiki"
+    },
+    {
+      "songId": "0:297:1",
+      "diff": "ULT",
+      "date": "2025-12-11",
+      "evidence": "inferred",
+      "source": "wikiwiki 風仁雷仁 ('2025/12/11 通常配信？')"
+    },
+    {
+      "songId": "0:318:1",
+      "diff": "ULT",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "wikiwiki DataErr0r (MATE launch)"
+    },
+    {
+      "songId": "0:678:1",
+      "diff": "ULT",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "wikiwiki Parousia (MATE launch)"
+    },
+    {
+      "songId": "0:343:1",
+      "diff": "SONG",
+      "date": "2017-03-09",
+      "evidence": "exact",
+      "source": "site/data history day:2017-03-09"
+    },
+    {
+      "songId": "0:999:1",
+      "diff": "SONG",
+      "date": "2021-03-04",
+      "evidence": "exact",
+      "source": "wikiwiki AttraqtiA"
+    },
+    {
+      "songId": "sdhd:A000:NEW PLUS:0:2184",
+      "diff": "SONG",
+      "date": "2022-06-09",
+      "evidence": "exact",
+      "source": "site/data history day:2022-06-09"
+    },
+    {
+      "songId": "sdhd:A000:SUN PLUS:0:2334",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:SUN PLUS:0:2362",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:SUN PLUS:0:2365",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:SUN PLUS:0:2366",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:SUN PLUS:0:2372",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:LUMINOUS:0:2463",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:LUMINOUS:0:2476",
+      "diff": "SONG",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/6197/"
+    },
+    {
+      "songId": "sdhd:A000:LUMINOUS:0:2480",
+      "diff": "SONG",
+      "date": "2024-06-20",
+      "evidence": "exact",
+      "source": "https://info-chunithm.sega.jp/7516/"
+    },
+    {
+      "songId": "2:8081:1",
+      "diff": "WE",
+      "date": "2018-10-25",
+      "evidence": "exact",
+      "source": "site/data history route_opened"
+    },
+    {
+      "songId": "2:8108:1",
+      "diff": "WE",
+      "date": "2018-10-25",
+      "evidence": "exact",
+      "source": "AMAZON course->normal ; wikiwiki"
+    },
+    {
+      "songId": "2:8115:1",
+      "diff": "WE",
+      "date": "2018-10-25",
+      "evidence": "exact",
+      "source": "site/data history route_opened"
+    },
+    {
+      "songId": "2:8121:1",
+      "diff": "WE",
+      "date": "2018-10-25",
+      "evidence": "exact",
+      "source": "site/data history route_opened"
+    },
+    {
+      "songId": "2:8124:1",
+      "diff": "WE",
+      "date": "2019-10-24",
+      "evidence": "exact",
+      "source": "CRYSTAL course->normal ; wikiwiki"
+    },
+    {
+      "songId": "2:8166:1",
+      "diff": "WE",
+      "date": "2023-05-11",
+      "evidence": "exact",
+      "source": "SUN PLUS course->normal ; wikiwiki"
+    },
+    {
+      "songId": "0:808:1",
+      "diff": "SONG",
+      "date": "2019-06-06",
+      "evidence": "exact",
+      "source": "https://wikiwiki.jp/chunithmwiki/GO ; https://silentblue.remywiki.com/GO"
+    },
+    {
+      "songId": "sdhd:A000:NEW:2:8227",
+      "diff": "WE",
+      "date": "2023-12-14",
+      "evidence": "exact",
+      "source": "https://silentblue.remywiki.com/Trackless_wilderness ; wikiwiki クラス認定(LUMINOUS)"
+    },
+    {
+      "songId": "sdhd:A001:LUMINOUS:2:8281",
+      "diff": "WE",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "https://silentblue.remywiki.com/Parad'ox ; wikiwiki"
+    },
+    {
+      "songId": "sdhd:A001:LUMINOUS:2:8282",
+      "diff": "WE",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "https://silentblue.remywiki.com/Otorii_INNOVATED_-(i)3- ; wikiwiki"
+    },
+    {
+      "songId": "sdhd:A172:VERSE:2:8303",
+      "diff": "WE",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "https://silentblue.remywiki.com/Hitsugi_to_futago ; wikiwiki"
+    },
+    {
+      "songId": "sdhd:A172:VERSE:2:8304",
+      "diff": "WE",
+      "date": "2026-07-02",
+      "evidence": "exact",
+      "source": "https://silentblue.remywiki.com/Imperishable_Night_2006_(2016_Refine) ; wikiwiki"
+    }
+  ],
+  "midNewConstantChanges": {
+    "0:999:1": {
+      "ADV": "2021-11-04",
+      "EXP": "2021-11-04",
+      "MAS": "2021-11-04"
+    },
+    "0:306:1": {
+      "EXP": "2021-12-09",
+      "MAS": "2021-12-09"
+    },
+    "0:204:1": {
+      "EXP": "2022-01-06"
+    },
+    "0:385:1": {
+      "ADV": "2022-02-03",
+      "EXP": "2022-02-03",
+      "MAS": "2022-02-03"
+    },
+    "0:233:1": {
+      "EXP": "2022-03-03",
+      "MAS": "2022-03-03"
+    },
+    "0:232:1": {
+      "MAS": "2022-04-01"
+    }
+  },
+  "weTagStarChanges": [
+    {
+      "songId": "2:8064:1",
+      "date": "2017-08-24",
+      "vi": 4,
+      "meta": "弾★2→覚★2",
+      "evidence": "inferred",
+      "source": "STAR launch 覚 tag debut ; SilentBlue"
+    },
+    {
+      "songId": "2:8065:1",
+      "date": "2017-08-24",
+      "vi": 4,
+      "meta": "弾★3→覚★3",
+      "evidence": "inferred",
+      "source": "STAR launch 覚 tag debut ; SilentBlue"
+    },
+    {
+      "songId": "2:8057:1",
+      "date": "2018-10-25",
+      "vi": 6,
+      "meta": "光★4→光★5",
+      "evidence": "exact",
+      "source": "pkg:SDBT_1.30:A000"
+    },
+    {
+      "songId": "2:8129:1",
+      "date": "2019-04-11",
+      "vi": 7,
+      "meta": "改★3→舞★3",
+      "evidence": "exact",
+      "source": "pkg:SDBT_1.35:A000"
+    },
+    {
+      "songId": "2:8136:1",
+      "date": "2019-04-11",
+      "vi": 7,
+      "meta": "狂★4→狂★5",
+      "evidence": "exact",
+      "source": "pkg:SDBT_1.35:A000"
+    },
+    {
+      "songId": "2:8146:1",
+      "date": "2020-06-18",
+      "vi": 8,
+      "meta": "嘘★4→嘘★3",
+      "evidence": "exact",
+      "source": "pkg:SDBT_1.40:A020 ; wikiwiki 2020-06-18 re-release"
+    }
+  ],
+  "notationRevisionRules": {
+    "excludeBatches": [
+      "pkg:SDBT_1.25:A000",
+      "pkg:SDBT_1.25:A001"
+    ],
+    "suppressPrelaunchSongs": [
+      [
+        "sdhd:A000:NEW PLUS:0:2185",
+        "MAS",
+        "pkg:SDHD_2.05:A001"
+      ],
+      [
+        "sdhd:A000:NEW PLUS:0:2190",
+        "MAS",
+        "pkg:SDHD_2.05:A001"
+      ]
+    ],
+    "batchDateOverrides": {
+      "pkg:SDHD_2.10:A111": {
+        "date": "2022-11-10",
+        "evidence": "exact",
+        "source": "https://info-chunithm.sega.jp/3710/"
+      },
+      "pkg:SDHD_2.10:A112": {
+        "date": "2022-11-24",
+        "evidence": "exact",
+        "source": "https://info-chunithm.sega.jp/3744/"
+      },
+      "pkg:SDHD_2.15:A071": {
+        "date": "2023-07-06",
+        "evidence": "exact",
+        "source": "https://info-chunithm.sega.jp/5341/"
+      },
+      "pkg:SDHD_2.45:A242": {
+        "date": "2025-12-19",
+        "evidence": "exact",
+        "source": "SEGA X post 2001834936081486265 ; wikiwiki 不具合情報"
+      },
+      "pkg:SDBT_1.40:A001": {
+        "date": "2019-10-24",
+        "evidence": "inferred",
+        "source": "CRYSTAL launch A001"
+      }
+    },
+    "chartBatchOverrides": {
+      "2:8005:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-02-09",
+        "evidence": "exact"
+      },
+      "2:8008:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-02-09",
+        "evidence": "exact"
+      },
+      "2:8020:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-02-09",
+        "evidence": "exact"
+      },
+      "2:8025:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-03-31",
+        "evidence": "exact"
+      },
+      "2:8000:1|WE|pkg:SDBT_1.20:A017": {
+        "date": "2017-08-24",
+        "evidence": "exact"
+      },
+      "2:8073:1|WE|pkg:SDBT_1.30:A014": {
+        "date": "2018-12-20",
+        "evidence": "exact"
+      },
+      "2:8024:1|WE|pkg:SDBT_1.10:A014": {
+        "date": "2016-08-25..2017-02-08",
+        "evidence": "window"
+      },
+      "2:8051:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-02-09..2017-08-23",
+        "evidence": "window"
+      },
+      "2:8067:1|WE|pkg:SDBT_1.15:A017": {
+        "date": "2017-02-09..2017-08-23",
+        "evidence": "window"
+      },
+      "2:8024:1|WE|pkg:SDBT_1.20:A017": {
+        "date": "2017-08-24..2018-03-07",
+        "evidence": "window"
+      },
+      "2:8025:1|WE|pkg:SDBT_1.20:A017": {
+        "date": "2017-08-24..2018-03-07",
+        "evidence": "window"
+      },
+      "2:8049:1|WE|pkg:SDBT_1.20:A017": {
+        "date": "2017-08-24..2018-03-07",
+        "evidence": "window"
+      },
+      "2:8091:1|WE|pkg:SDBT_1.20:A017": {
+        "date": "2017-08-24..2018-03-07",
+        "evidence": "window"
+      }
+    }
+  },
+  "weLifecycles": {
+    "2:8000:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 14"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "Catalog history + HDD SDBT_1.20:A017 + SilentBlue CHUNITHM:STAR + Wikiwiki Table 14"
+      }
+    ],
+    "2:8001:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8002:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8003:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8004:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8005:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + SilentBlue Scatman"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-02-09",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.15:A017 + SilentBlue CHUNITHM:AIR_PLUS"
+      },
+      {
+        "kind": "removed",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:STAR_PLUS"
+      }
+    ],
+    "2:8006:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8007:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8008:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "Catalog history + SilentBlue CHUNITHM:AIR + Wikiwiki Table 14"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-02-09",
+        "evidence": "exact",
+        "source": "Catalog history + HDD SDBT_1.15:A017 + SilentBlue CHUNITHM:AIR_PLUS"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "Catalog history + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 14"
+      }
+    ],
+    "2:8009:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13/14"
+      }
+    ],
+    "2:8010:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8011:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8012:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8015:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8016:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8017:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8018:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8019:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8020:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "Catalog history + SilentBlue CHUNITHM:AIR + Wikiwiki Table 14"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-02-09",
+        "evidence": "exact",
+        "source": "Catalog history + HDD SDBT_1.15:A017 + SilentBlue CHUNITHM:AIR_PLUS"
+      }
+    ],
+    "2:8022:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8023:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8026:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "Catalog history + SilentBlue CHUNITHM:AIR + Wikiwiki Table 14"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-02-09",
+        "evidence": "exact",
+        "source": "Catalog history + HDD SDBT_1.15:A017 + SilentBlue CHUNITHM:AIR_PLUS"
+      }
+    ],
+    "2:8027:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR"
+      }
+    ],
+    "2:8029:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + SilentBlue elegante"
+      },
+      {
+        "kind": "restored",
+        "date": "2017-02-09",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.15:A017 + SilentBlue CHUNITHM:AIR_PLUS"
+      },
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8030:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8031:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR"
+      }
+    ],
+    "2:8032:1": [
+      {
+        "kind": "removed",
+        "date": "2016-08-25",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.10 + SilentBlue CHUNITHM:AIR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8033:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8034:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8035:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8036:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8037:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8038:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8039:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8040:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8041:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8042:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8043:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8044:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8045:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8046:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8047:1": [
+      {
+        "kind": "removed",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:STAR_PLUS"
+      }
+    ],
+    "2:8048:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8050:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8051:1": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/10804/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8052:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8054:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8055:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "inferred",
+        "source": "HDD SDBT_1.20 absence + SEGA chunithm.sega.jp/news/2018-10-12/"
+      }
+    ],
+    "2:8056:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8057:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SilentBlue CHUNITHM:STAR"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25:A000 + SilentBlue CHUNITHM:STAR_PLUS"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8058:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8059:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8060:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8061:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8062:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8063:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8064:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8065:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8066:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8067:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8068:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR"
+      }
+    ],
+    "2:8069:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8070:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SilentBlue CHUNITHM:STAR + SilentBlue Paqqin"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-05-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25:A000 + SilentBlue CHUNITHM:STAR_PLUS + SilentBlue Paqqin"
+      },
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/8774/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8071:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8072:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8073:1": [
+      {
+        "kind": "removed",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25 + SilentBlue CHUNITHM:STAR_PLUS + SilentBlue The Concept of Love"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-12-20",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.30:A014 + SilentBlue CHUNITHM:AMAZON + SilentBlue The Concept of Love"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8074:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SilentBlue CHUNITHM:STAR"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25:A000 + SilentBlue CHUNITHM:STAR_PLUS"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8075:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "inferred",
+        "source": "HDD SDBT_1.20 absence + SilentBlue CHUNITHM:STAR_PLUS"
+      }
+    ],
+    "2:8076:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR"
+      }
+    ],
+    "2:8077:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR"
+      }
+    ],
+    "2:8079:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8080:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8081:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/4822/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8082:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SilentBlue CHUNITHM:STAR + SilentBlue Kamui"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25:A000 + SilentBlue CHUNITHM:STAR_PLUS + SilentBlue Kamui"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8083:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8085:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SilentBlue CHUNITHM:STAR + SilentBlue Aeternitas_ludology"
+      },
+      {
+        "kind": "restored",
+        "date": "2018-05-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.25:A000 + SilentBlue CHUNITHM:STAR_PLUS + SilentBlue Aeternitas_ludology"
+      },
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 14"
+      }
+    ],
+    "2:8086:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8087:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/4822/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8088:1": [
+      {
+        "kind": "removed",
+        "date": "2017-08-24",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.20 + SDVX songs_wedel + SilentBlue CHUNITHM:STAR + Wikiwiki Table 13"
+      }
+    ],
+    "2:8089:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8092:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8093:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "inferred",
+        "source": "HDD SDBT_1.35 absence + SEGA chunithm.sega.jp/news/2019-10-11/"
+      }
+    ],
+    "2:8094:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8095:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS"
+      }
+    ],
+    "2:8097:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8098:1": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/12026/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8099:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1042/ + Catalog history + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8100:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8101:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8103:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8104:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + sdvx-catalog/sdvx-songs_wedel.json + SilentBlue CHUNITHM:AMAZON_PLUS + NamuWiki"
+      }
+    ],
+    "2:8105:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8106:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8107:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8108:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/3306/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8109:1": [
+      {
+        "kind": "removed",
+        "date": "2018-03-08",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:STAR_PLUS"
+      }
+    ],
+    "2:8111:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS"
+      }
+    ],
+    "2:8112:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8113:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8114:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8115:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8118:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8119:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS"
+      }
+    ],
+    "2:8120:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8124:1": [
+      {
+        "kind": "removed",
+        "date": "2018-10-25",
+        "evidence": "exact",
+        "source": "SilentBlue CHUNITHM:AMAZON + SilentBlue volcanic + HDD netOpenName"
+      },
+      {
+        "kind": "restored",
+        "date": "2019-02-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-02-20/ + HDD SDBT_1.35:A000 + SilentBlue volcanic"
+      }
+    ],
+    "2:8125:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "HDD SDBT_1.35 + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 13"
+      }
+    ],
+    "2:8126:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8127:1": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/8774/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8128:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + Catalog history + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8130:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8131:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8132:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8133:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8134:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8135:1": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/10804/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8136:1": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/10018/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8137:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8138:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel"
+      }
+    ],
+    "2:8139:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8140:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8141:1": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/10804/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8142:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8143:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + Catalog history + SDVX songs_wedel"
+      }
+    ],
+    "2:8144:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8145:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8147:1": [
+      {
+        "kind": "removed",
+        "date": "2019-04-11",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:AMAZON_PLUS + Wikiwiki Table 15/16"
+      }
+    ],
+    "2:8148:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel"
+      }
+    ],
+    "2:8149:1": [
+      {
+        "kind": "removed",
+        "date": "2021-08-05",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/752/ + Catalog history + HDD SDBT_1.50:A032 + SilentBlue CHUNITHM:PARADISE_LOST"
+      }
+    ],
+    "2:8150:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1042/ + Catalog history + SDVX songs_wedel"
+      }
+    ],
+    "2:8151:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8152:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8153:1": [
+      {
+        "kind": "removed",
+        "date": "2019-10-24",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2019-10-11/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8154:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8155:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8156:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8157:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + Catalog history + SDVX songs_wedel"
+      }
+    ],
+    "2:8158:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8160:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8161:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8162:1": [
+      {
+        "kind": "removed",
+        "date": "2020-07-16",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2020-07-03/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8163:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8164:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/3306/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8165:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:NEW + Wikiwiki Table 13"
+      }
+    ],
+    "2:8167:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "Catalog history + SDVX songs_wedel + SilentBlue CHUNITHM:NEW + Wikiwiki Table 13"
+      }
+    ],
+    "2:8168:1": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/12026/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8169:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + Catalog history + SDVX songs_wedel"
+      }
+    ],
+    "2:8170:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8171:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1042/ + Catalog history + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8172:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1042/ + Catalog history + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8173:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8174:1": [
+      {
+        "kind": "removed",
+        "date": "2021-11-04",
+        "evidence": "inferred",
+        "source": "HDD SDHD_2.00..2.50 absence + SEGA 1042 & 6197 omission"
+      }
+    ],
+    "2:8175:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8176:1": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/7516/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8177:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8178:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "SEGA info-chunithm.sega.jp/1959/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8179:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "SEGA chunithm.sega.jp/news/2021-01-12/ + SDVX songs_wedel + Wikiwiki Table 13"
+      }
+    ],
+    "2:8182:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:176 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8183:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:178 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "2:8184:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:177 (PARADISE 2021/01/21) + wikiwiki CHUNITHM PARADISE情報まとめ"
+      }
+    ],
+    "2:8186:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:182 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8187:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:183 (NEW PLUS 2022/04/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW まで)"
+      }
+    ],
+    "2:8188:1": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:180 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "2:8189:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:181 (NEW PLUS 2022/04/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW まで)"
+      }
+    ],
+    "2:8190:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "wikiwiki CHUNITHM PARADISE情報まとめ (▼WORLD'S END譜面配信停止) + 配信終了・日本版未収録楽曲一覧 (▼ CRYSTAL PLUS まで) + コースモード（CRYSTAL）/（PARADISE）"
+      }
+    ],
+    "2:8191:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "wikiwiki CHUNITHM PARADISE情報まとめ (▼WORLD'S END譜面配信停止) + 配信終了・日本版未収録楽曲一覧 (▼ CRYSTAL PLUS まで) + コースモード（CRYSTAL）/（PARADISE）"
+      }
+    ],
+    "2:8192:1": [
+      {
+        "kind": "removed",
+        "date": "2021-01-21",
+        "evidence": "exact",
+        "source": "wikiwiki CHUNITHM PARADISE情報まとめ (▼WORLD'S END譜面配信停止) + 配信終了・日本版未収録楽曲一覧 (▼ CRYSTAL PLUS まで) + コースモード（CRYSTAL）/（PARADISE）"
+      }
+    ],
+    "2:8194:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:190 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8195:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:187 (NEW PLUS 2022/04/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW まで)"
+      }
+    ],
+    "2:8196:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:188 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "2:8197:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:189 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "2:8199:1": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:193 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "2:8200:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:192 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8201:1": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:191 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "2:8202:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:197 (NEW PLUS 2022/04/14) + site/data/catalog (last present v12 NEW)"
+      }
+    ],
+    "2:8203:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:195 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8204:1": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:196 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "2:8205:1": [
+      {
+        "kind": "removed",
+        "date": "2022-04-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:198 (NEW PLUS 2022/04/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW まで)"
+      }
+    ],
+    "2:8207:1": [
+      {
+        "kind": "removed",
+        "date": "2021-05-13",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:200 (PARADISE LOST 2021/05/13) + wikiwiki パリピ孔明 ＣＭソング"
+      }
+    ],
+    "2:8212:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:201 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8229:1": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:202 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "2:8230:1": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:204 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "2:8231:1": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:205 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "2:8232:1": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:203 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A000:NEW PLUS:2:8233": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:224 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW PLUS:2:8234": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:223 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW PLUS:2:8235": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:222 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8221": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:207 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8222": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:208 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8223": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:206 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8224": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:210 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8225": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:211 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8226": [
+      {
+        "kind": "removed",
+        "date": "2022-10-13",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:209 (SUN 2022/10/13) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ NEW PLUS まで)"
+      }
+    ],
+    "sdhd:A000:NEW:2:8228": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:213 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A001:LUMINOUS PLUS:2:8284": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:272 (X-VERSE-X 2025/12/11, lv=弾3) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A001:LUMINOUS PLUS:2:8285": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:271 (X-VERSE-X 2025/12/11, lv=避2) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A001:LUMINOUS:2:8278": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:260 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A001:LUMINOUS:2:8279": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:258 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A001:LUMINOUS:2:8280": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:259 (Mate 2026/07/02) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ X-VERSE-X まで)"
+      }
+    ],
+    "sdhd:A001:MATE:2:8329": [
+      {
+        "kind": "restored",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "site/data/history + wikiwiki 配信終了・日本版未収録楽曲一覧 (復活譜面) + mate-sdvx/songs_we.json:082"
+      }
+    ],
+    "sdhd:A001:SUN PLUS:2:8261": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:251 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A001:SUN PLUS:2:8262": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:250 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A001:SUN PLUS:2:8263": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:249 (X-VERSE-X 2025/12/11) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A001:SUN:2:8250": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:233 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A001:SUN:2:8251": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:232 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A001:X-VERSE:2:8306": [
+      {
+        "kind": "restored",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "site/data/history + wikiwiki 配信終了・日本版未収録楽曲一覧 (復活譜面) + mate-sdvx/songs_we.json:012"
+      }
+    ],
+    "sdhd:A062:NEW PLUS:2:8236": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:225 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A062:NEW PLUS:2:8237": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:226 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A073:SUN PLUS:2:8266": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:254 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A082:LUMINOUS PLUS:2:8287": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:276 (Mate 2026/07/02) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ X-VERSE-X まで)"
+      }
+    ],
+    "sdhd:A082:LUMINOUS PLUS:2:8288": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:274 (X-VERSE-X 2025/12/11) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A082:NEW PLUS:2:8239": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:231 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A082:NEW PLUS:2:8240": [
+      {
+        "kind": "removed",
+        "date": "2023-12-14",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:229 (LUMINOUS 2023/12/14) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN PLUS まで)"
+      }
+    ],
+    "sdhd:A082:NEW PLUS:2:8241": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:228 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A082:NEW PLUS:2:8242": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:230 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A091:SUN PLUS:2:8268": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:256 (Mate 2026/07/02) + wikiwiki CHUNITHM Mate情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A091:SUN PLUS:2:8269": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:257 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A094:X-VERSE:2:8309": [
+      {
+        "kind": "restored",
+        "date": "2025-09-18",
+        "evidence": "exact",
+        "source": "site/data/history + wikiwiki 配信終了・日本版未収録楽曲一覧 (復活譜面) + mate-sdvx/songs_we.json:024"
+      }
+    ],
+    "sdhd:A102:LUMINOUS PLUS:2:8290": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:277 (Mate 2026/07/02) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ X-VERSE-X まで)"
+      }
+    ],
+    "sdhd:A102:LUMINOUS PLUS:2:8291": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:279 (X-VERSE-X 2025/12/11) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A122:SUN:2:8253": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:243 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A122:SUN:2:8254": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:242 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A122:SUN:2:8255": [
+      {
+        "kind": "removed",
+        "date": "2025-12-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:241 (X-VERSE-X 2025/12/11) + wikiwiki CHUNITHM X-VERSE-X情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A132:NEW:2:8217": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:216 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A132:NEW:2:8218": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:214 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A132:NEW:2:8219": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:217 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A141:LUMINOUS:2:8276": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:265 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A141:LUMINOUS:2:8277": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:263 (Mate 2026/07/02) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ X-VERSE-X まで)"
+      }
+    ],
+    "sdhd:A141:SUN:2:8256": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:245 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A141:SUN:2:8257": [
+      {
+        "kind": "removed",
+        "date": "2024-06-20",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:244 (LUMINOUS PLUS 2024/06/20) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ LUMINOUS まで)"
+      }
+    ],
+    "sdhd:A141:SUN:2:8258": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:246 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A152:NEW:2:8213": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "site/data/history + mate-sdvx/songs_wedel.json:221 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A152:NEW:2:8214": [
+      {
+        "kind": "removed",
+        "date": "2023-05-11",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:218 (SUN PLUS 2023/05/11) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ SUN まで)"
+      }
+    ],
+    "sdhd:A152:NEW:2:8215": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:220 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ],
+    "sdhd:A152:NEW:2:8216": [
+      {
+        "kind": "removed",
+        "date": "2024-12-12",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:219 (VERSE 2024/12/12) + wikiwiki CHUNITHM VERSE情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A162:LUMINOUS:2:8270": [
+      {
+        "kind": "removed",
+        "date": "2026-07-02",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:269 (Mate 2026/07/02) + wikiwiki CHUNITHM Mate情報まとめ (WORLD'S END譜面配信停止)"
+      }
+    ],
+    "sdhd:A162:LUMINOUS:2:8271": [
+      {
+        "kind": "removed",
+        "date": "2025-07-16",
+        "evidence": "exact",
+        "source": "mate-sdvx/songs_wedel.json:270 (X-VERSE 2025/07/16) + wikiwiki 配信終了・日本版未収録楽曲一覧 (▼ VERSE まで)"
+      }
+    ]
+  }
+}

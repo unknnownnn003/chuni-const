@@ -196,7 +196,7 @@ def exercise(url):
             assert "—" not in page.locator(".cell").all_text_contents()
             page.locator("#q").fill("Sinfonie Nr. 9 d-moll op. 125")
             assert headers.count() == 0
-            assert page.locator(".song").count() == 4
+            assert page.locator(".song").count() == 2
             assert page.locator(".diffhead").is_visible()
             ignore.uncheck()
             assert headers.count() == 22
@@ -208,14 +208,15 @@ def exercise(url):
             page.locator(".song").first.click()
             page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === '天体観測'")
             assert "Techno Kitchen" in page.locator(".detailmeta").first.inner_text()
-            assert page.locator(".mini tbody tr").first.locator("td").first.get_attribute("title") == "Techno Kitchen"
+            first_td_title = page.locator(".mini tbody tr").first.locator("td").first.get_attribute("title")
+            assert first_td_title and "Techno Kitchen" in first_td_title and "2015-07-16" in first_td_title
             page.keyboard.press("Escape")
             page.wait_for_function("!document.querySelector('dialog').open")
             page.locator("#q").fill("")
             page.emulate_media(reduced_motion="reduce")
             page.locator("#q").fill("Sinfonie Nr. 9 d-moll op. 125")
             tutorials = page.locator(".block").filter(has=page.locator(".song"))
-            assert tutorials.count() == 4
+            assert tutorials.count() == 2
             for block in tutorials.all():
                 values = block.locator(".cell").all_text_contents()
                 assert values and set(values) == {"-"}
@@ -238,9 +239,11 @@ def exercise(url):
             page.locator("#q").fill("星界のプレアデス")
             page.locator('#diff [data-d="ULT"]').click()
             assert page.locator(".cell").inner_text() == "15.6"
-            assert "标级 15+" in page.locator(".cell").get_attribute("title")
+            pleiades_title = page.locator(".cell").get_attribute("title") or ""
+            assert "标级 15+" in pleiades_title and "首次收录 2026-11-26" in pleiades_title
             page.locator("#q").fill("シル・ヴ・プレジデント")
             assert page.locator(".cell").inner_text() == "14.5"
+            assert "首次收录 2026-10-22" in (page.locator(".cell").get_attribute("title") or "")
             page.locator("#q").fill("Aleph-0")
             page.locator('#diff [data-d="WE"]').click()
             assert page.locator(".cell").inner_text() == "両★3"
@@ -264,11 +267,13 @@ def exercise(url):
             assert page.locator("#filterBadge").inner_text() == "2"
             page.locator("#reset").click()
             assert page.locator("#filterBadge").is_hidden()
-            # Verify dual-difficulty visible micro-tags & responsive keyboard-accessible trajectory SVG
+            # Verify one row per chart across the NEW rescale & responsive keyboard-accessible trajectory SVG
             page.locator("#filters").click()
             page.locator("#q").fill("Trackless wilderness")
             badges = page.locator(".block").first.locator(".badge").all_text_contents()
-            assert "MAS·旧" in badges and "MAS·新" in badges
+            assert badges == ["BAS", "ADV", "EXP", "MAS"]
+            new_mas = page.locator('.block').first.locator('.cell[data-ci="3"][data-vi="12"]')
+            assert "14.7" in new_mas.inner_text() and "+0.9" in (new_mas.get_attribute("title") or "")
             page.locator(".song").first.click()
             page.wait_for_selector("dialog[open] .traj-svg")
             assert page.locator("dialog .traj-pt-label").count() >= 3
@@ -291,6 +296,110 @@ def exercise(url):
             assert page.locator(".song").count() > 0
             page.locator("#quickReset").click()
             assert page.locator("#q").input_value() == ""
+            # Verify chart-specific timestamps: BEMANI revival + mid-NEW const date, late-OPT SUN debut, ULT general open, retired & April Fools WE
+            page.locator("#q").fill("凛として咲く花の如く")
+            assert page.locator(".cell.restored").count() >= 4
+            page.locator(".song").first.click()
+            page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === '凛として咲く花の如く'")
+            kpis_text = page.locator("dialog .dossier-kpis").inner_text()
+            assert "2016-08-25" in kpis_text and "2021-12-09" in kpis_text
+            ult_card = page.locator("dialog .detailmeta.ULT").inner_text()
+            assert "追加 2021-12-09" in ult_card
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            page.locator("#q").fill("Alice's Suitcase")
+            debut_cell = page.locator('.cell.first[data-vi="14"][data-ci="3"]')
+            assert debut_cell.inner_text() not in ("", "—")
+            assert "首次收录 2023-03-23" in (debut_cell.get_attribute("title") or "")
+            page.locator(".song").first.click()
+            page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === \"Alice's Suitcase\"")
+            assert "SUN · 2023-03-23" in page.locator("dialog .dossier-kpis").inner_text()
+            assert "8 / 22" in page.locator("dialog .dossier-kpis").inner_text()
+            assert page.locator("dialog .mini tbody tr:not(.row-collapsed)").count() == 8
+            assert "'23-03-23" in page.locator('dialog .mini tr[data-vi="14"]').inner_text()
+            if width < 760:
+                mini_w = page.locator("dialog .mini").evaluate("el => el.clientWidth")
+                th_w = page.locator("dialog .mini tbody th").first.evaluate("el => el.offsetWidth")
+                assert th_w <= mini_w * 0.42
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            page.locator("#q").fill("Angel dust")
+            page.locator('#diff [data-d="WE"]').click()
+            page.locator(".song").first.click()
+            page.wait_for_selector("dialog[open] .detailmeta.WE")
+            assert "狂★4→狂★5" in page.locator("dialog .detailmeta.WE").inner_text()
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            page.locator("#q").fill("#8306")
+            page.locator(".song").first.click()
+            page.wait_for_selector("dialog[open] .detailmeta.WE")
+            assert page.locator("dialog .cdate-tag.tag-rs").count() == 1
+            assert "复活" not in page.locator("dialog .dossier-kpis").inner_text()
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+            page.locator('#diff [data-d=""]').click()
+
+            page.locator("#q").fill("Teriqma")
+            page.locator(".song").first.click()
+            page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === 'Teriqma'")
+            teriqma_ult = page.locator("dialog .detailmeta.ULT").inner_text()
+            assert "追加 2025-09-13" in teriqma_ult and "通常开放 2025-10-30" in teriqma_ult
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            page.locator("#q").fill("Help me, あーりん！")
+            page.locator('#diff [data-d="WE"]').click()
+            page.locator(".song").first.click()
+            page.wait_for_selector("dialog[open] .detailmeta.WE")
+            assert "愚人节限定" in page.locator("#modalCrumb").inner_text()
+            assert page.locator("dialog .cdate-tag.tag-af").count() == 11
+            assert "课程 / 段位可玩 2017-05-11～2022-10-12" in page.locator("dialog .detailmeta.WE").inner_text()
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            # A yearly chart is blank between April Fools events and marked as restored afterwards
+            page.locator("#q").fill("#8146")
+            assert [page.locator(f'.cell[data-vi="{v}"]').inner_text() for v in (11, 13)] == ["—", "—"]
+            for v in (12, 14):
+                assert "restored" in (page.locator(f'.cell[data-vi="{v}"]').get_attribute("class") or "")
+            page.locator('#diff [data-d=""]').click()
+
+            # Songs once split by artist credit, revival or music ID are single rows again
+            for query, title in [("#343", "Daydream café"), ("ノマ", "Brain Power"), ("#723", "GO"), ("#808", "GO")]:
+                page.locator("#q").fill(query)
+                titles = page.locator(".song strong").all_text_contents()
+                assert titles.count(title) == 1, (query, titles)
+            page.locator(".song").first.click()
+            page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === 'GO'")
+            go = page.locator("dialog").inner_text()
+            assert "2019-04-11" in go and "通常开放 2019-06-06" in go and "2021-11-04" in go and "#723" in go
+            assert "2019-10-24 删除" not in go
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+
+            # A mid-version removal keeps its constant and shows when it left
+            page.locator("#q").fill("Dig Delight!")
+            gone = page.locator('.cell.mid-removed[data-vi="18"][data-ci="3"]')
+            assert gone.inner_text() == "12.7"
+            assert "版本中途删除 2025-04-10" in (gone.get_attribute("title") or "")
+
+            page.locator("#quickReset").click()
+            total = page.locator("#count").inner_text()
+            assert total.startswith("2,316 首曲目"), total
+            page.locator("#filters").click()
+            counts = []
+            for state in ("active", "archived"):
+                page.locator("#availability").select_option(state)
+                counts.append(int(page.locator("#count").inner_text().split()[0].replace(",", "")))
+            assert sum(counts) == 2314, counts
+            page.locator("#availability").select_option("")
+            page.locator("#filters").click()
+            page.locator("#q").fill("2026-11-26")
+            assert page.locator(".song").count() >= 4
+            page.locator("#quickReset").click()
             # Verify Era Quick-Jump round-trip (MATE -> NEW -> 初代) & keyboard cell inspection
             page.locator('#eraJumps [data-era="21"]').click()
             assert page.locator('#eraJumps [data-era="21"]').get_attribute("aria-pressed") == "true"
@@ -303,7 +412,12 @@ def exercise(url):
             assert page.locator("#cellInspector").is_visible()
             page.keyboard.press("ArrowRight")
             assert page.locator(".cell-selected").first.get_attribute("data-vi") == "1"
+            page.keyboard.press("Enter")
+            page.wait_for_selector("dialog[open] .mini")
             page.keyboard.press("Escape")
+            page.wait_for_function("!document.querySelector('dialog').open")
+            assert page.evaluate("document.activeElement?.id === 'viewport'")
+            page.keyboard.press("Space")
             assert page.locator("#cellInspector").is_hidden()
             # Verify vertical draggable fisheye index rail & floating song preview
             v_index = page.locator("#vIndex")
@@ -326,6 +440,9 @@ def exercise(url):
             out.mkdir(exist_ok=True)
             page.screenshot(path=str(out / f"{width}.png"))
             page.set_viewport_size({"width": 844, "height": 390})
+            assert page.evaluate("document.querySelector('header').scrollWidth <= innerWidth")
+            repo_box = page.locator(".repo").bounding_box()
+            assert repo_box is not None and repo_box["x"] + repo_box["width"] <= 844
             page.locator("#filters").click()
             assert viewport.bounding_box()["height"] > 100
             page.locator("#reset").scroll_into_view_if_needed()

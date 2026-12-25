@@ -856,6 +856,15 @@ button.on {
   background: var(--prism-cyan);
 }
 
+.opt-key .opt-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--remove-rose);
+  margin-right: 1px;
+}
+
 .up {
   color: var(--promote-up);
 }
@@ -1632,14 +1641,6 @@ span.song-link {
   white-space: nowrap;
 }
 
-.badge .dual-sub {
-  font-family: var(--font-sans);
-  font-size: 8.5px;
-  letter-spacing: 0;
-  opacity: 0.9;
-  margin-left: 1px;
-}
-
 .badge.ULT span {
   background: #14080e;
   color: #ff6e88;
@@ -1666,6 +1667,18 @@ span.song-link {
 .cell.first:not(.v0-debut),
 .cell.released:not(.v0-debut) {
   background: rgba(255, 217, 59, 0.06);
+}
+
+.cell.mid-removed::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--remove-rose);
+  pointer-events: none;
 }
 
 .cell.row-active,
@@ -2080,6 +2093,13 @@ dialog::backdrop {
   background: rgba(255, 138, 155, 0.11);
 }
 
+.meta-pill.status-af {
+  font-family: var(--font-sans);
+  color: var(--chuni-gold-soft);
+  border-color: rgba(255, 217, 59, 0.42);
+  background: rgba(255, 217, 59, 0.1);
+}
+
 .profile h2 {
   font-size: clamp(18px, 2.2vw, 23px);
   line-height: 1.28;
@@ -2299,13 +2319,6 @@ span.modal-link {
   color: var(--dc);
 }
 
-.detail-diff .dual-tag {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0;
-  opacity: 0.9;
-}
-
 .card-lv {
   font: 700 10.5px/1.2 var(--font-num);
   padding: 1px 5px;
@@ -2338,6 +2351,75 @@ span.modal-link {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 10.5px;
+}
+
+.card-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chart-grid[data-count="1"] .card-dates {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.cdate-main {
+  font: 600 10.5px/1.3 var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.cdate-main.is-distinct {
+  color: var(--chuni-gold-soft);
+}
+
+.cdate-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+}
+
+.cdate-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font: 600 10px/1.35 var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  background: rgba(148, 178, 214, 0.1);
+  border: 1px solid rgba(148, 178, 214, 0.18);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.cdate-tag.tag-rs {
+  color: var(--revive-mint);
+  border-color: rgba(87, 229, 180, 0.34);
+  background: rgba(87, 229, 180, 0.09);
+}
+
+.cdate-tag.tag-rm {
+  color: var(--remove-rose);
+  border-color: rgba(255, 138, 155, 0.32);
+  background: rgba(255, 138, 155, 0.08);
+}
+
+.cdate-tag.tag-go {
+  color: var(--prism-cyan);
+  border-color: rgba(58, 212, 255, 0.34);
+  background: rgba(58, 212, 255, 0.09);
+}
+
+.cdate-tag.tag-wt,
+.cdate-tag.tag-af {
+  color: var(--chuni-gold-soft);
+  border-color: rgba(255, 217, 59, 0.3);
+  background: rgba(255, 217, 59, 0.08);
 }
 
 .nd-list {
@@ -2730,6 +2812,18 @@ span.modal-link {
   margin-left: 4px;
 }
 
+.mini .date-sub {
+  font: 600 10px/1 var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink-3);
+  opacity: 0.88;
+  margin-left: 5px;
+}
+
+.mini .date-sub.rem-sub {
+  color: var(--remove-rose);
+}
+
 .ver-year {
   color: var(--ink-3);
   font-size: 10.5px;
@@ -2767,6 +2861,26 @@ span.modal-link {
   .song-cell[data-span="3"] .cover {
     width: 52px;
     height: 52px;
+  }
+}
+
+/* Responsive Compact Tablet / Landscape Header (761px - 920px) */
+@media (max-width: 920px) and (min-width: 761px) {
+  .bar {
+    gap: 8px;
+  }
+
+  .brand em {
+    display: none;
+  }
+
+  #libTitle {
+    padding-left: 8px;
+    font-size: 12.5px;
+  }
+
+  .repo {
+    padding-left: 8px;
   }
 }
 
@@ -2910,7 +3024,8 @@ span.modal-link {
     gap: 6px;
   }
 
-  .legend > .era-key {
+  .legend > .era-key,
+  .legend > .opt-key {
     display: none;
   }
 
@@ -3079,6 +3194,13 @@ span.modal-link {
     margin-left: auto;
   }
 
+  .chart-grid[data-count="5"] .detailmeta:nth-child(5) .card-dates {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
   .detailmeta {
     padding: 9px 10px;
     min-height: 94px;
@@ -3091,6 +3213,14 @@ span.modal-link {
   .mini th,
   .mini td {
     padding: 6px 8px;
+  }
+
+  .mini .ver-year {
+    display: block;
+    margin-left: 0;
+    margin-top: 1px;
+    font-size: 9.5px;
+    line-height: 1.15;
   }
 
   .mini .delta-sub {
