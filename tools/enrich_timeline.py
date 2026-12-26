@@ -215,6 +215,49 @@ def ensure_history_event(events, row):
     events.append(row)
 
 
+def join_we_revivals(catalog, history, patches):
+    """Combine verified reissues after each ID's release/removal dates are known."""
+    songs, versions = catalog["songs"], catalog["versions"]
+    by_id = {s["id"]: s for s in songs}
+    for sid, rule in patches["weCrossIdRevivals"].items():
+        old, new = by_id.get(rule["prevId"]), by_id.get(sid)
+        if not old or not new:
+            continue
+        day = rule["revivedDate"]
+        assert old["r"] == rule["origDate"] and old["x"] < day == new["r"]
+        (before,) = old["charts"]
+        (after,) = new["charts"]
+        assert before["d"] == after["d"] == "WE"
+        vi = version_index_for_date(versions, day)
+        gap = version_index_for_date(versions, old["x"])
+        chart = merge_charts(before, after, len(versions))
+        chart["id"] = after["id"]
+        chart["marks"] = {**before["marks"], **after["marks"], str(vi): ["restored"]}
+        events = [*before.get("e", []), ["rm", old["x"], gap]]
+        events.append(["rs", day, vi, f"旧谱 #{old['num']} 再录"])
+        if rule.get("revision"):
+            events.append(["nr", day, vi])
+        cells = catalog["cells"]
+        a = cells[decode_cells(before, len(versions))[gap - 1]]
+        b = cells[decode_cells(after, len(versions))[vi]]
+        if a[1:3] != b[1:3]:
+            events.append(["wt", day, vi, f"{a[2]}★{a[1]} → {b[2]}★{b[1]}"])
+        events.extend(e for e in after.get("e", []) if e[:2] != ["rs", day])
+        chart["e"] = events
+        new.update(r=old["r"], nums=[old["num"]], charts=[chart])
+        new.pop("from", None)
+        songs.remove(old)
+        prior = history[old["group"]].pop(old["id"])
+        current = history[new["group"]][sid]
+        for e in current:
+            if e[2] == day and e[5:7] == ["released", "availability"]:
+                if any(r[0] == e[0] and r[2] == day and r[5] == "restored" for r in current):
+                    continue
+                e[5], e[7], e[8] = "restored", "removed", "restored"
+            prior.append(e)
+        history[new["group"]][sid] = prior
+
+
 def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
     patches = json.loads(patches_path.read_text("utf-8"))
     cutoff = patches["cutoff"]
@@ -501,6 +544,10 @@ def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
     # 10. Enrich every song and chart in catalog deterministically
     for s in songs:
         sid = s["id"]
+        # A joined row already includes both lifecycles. The newer ID's
+        # individual patch alone would discard the original release.
+        if sid in we_cross and we_cross[sid]["prevId"] not in song_group_idx and s.get("nums"):
+            continue
         evs = get_events(sid)
         is_we_only = len(s["charts"]) == 1 and s["charts"][0]["d"] == "WE"
 
@@ -750,6 +797,7 @@ def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
 
             c["marks"] = {k: marks[k] for k in sorted(marks, key=int) if marks[k]}
 
+    join_we_revivals(catalog, history_groups, patches)
     # Write updated history packs and catalog pack atomically
     new_pack_names = [
         write_pack(data_dir / f"history{i}", group_data)
@@ -764,6 +812,9 @@ def enrich(data_dir=DEFAULT_DATA, patches_path=DEFAULT_PATCHES):
     links_path = data_dir / "sdvx-links.json"
     links = json.loads(links_path.read_text("utf-8"))
     ids = {s["id"] for s in songs}
+    for sid, rule in patches["weCrossIdRevivals"].items():
+        if sid in ids and rule["prevId"] in links:
+            links.setdefault(sid, links[rule["prevId"]])
     for merge in patches["mergedSongs"]:
         if merge["from"] in links:
             links.setdefault(merge["into"], links[merge["from"]])

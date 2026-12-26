@@ -368,6 +368,13 @@
     }
   ],
   "weCrossIdRevivals": {
+    "sdhd:A001:MATE PLUS:2:8338": {
+      "prevId": "2:8104:1",
+      "origDate": "2017-12-21",
+      "revivedDate": "2026-12-10",
+      "revision": true,
+      "source": "SDBT 1.30 8104_04.c2s / SDHD 2.55 A001 8338_05.c2s (8 fewer slide records)"
+    },
     "sdhd:A001:X-VERSE:2:8306": {
       "prevId": "2:8009:1",
       "origDate": "2016-02-18",

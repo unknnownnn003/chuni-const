@@ -80,27 +80,27 @@ def check_date_log(page):
     page.locator('#viewSwitch [data-view="date"]').click()
     for hidden in ["#viewport", "#footBar", "#sort"]:
         assert page.locator(hidden).is_hidden(), hidden
-    assert count.inner_text() == "313 个日期 · 5,883 条变动", count.inner_text()
+    assert count.inner_text() == "314 个日期 · 6,056 条变动", count.inner_text()
     assert "view=date" in page.url
-    assert rows.count() == 313 and page.locator(".ver-days").count() == 22
-    assert today() == listed()[0] == "2026-12-04"
+    assert rows.count() == 314 and page.locator(".ver-days").count() == 23
+    assert today() == listed()[0] == "2026-12-10"
     kinds = page.locator("#kind option").all_inner_texts()
-    assert kinds == ["全部变动（5,883）", "新曲（2,314）", "新谱面（93）", "上调（1,674）", "下调（826）",
-                     "复活（21）", "删除（532）", "谱面修正（329）", "其他（94）"], kinds
+    assert kinds == ["全部变动（6,056）", "新曲（2,340）", "新谱面（93）", "上调（1,731）", "下调（842）",
+                     "复活（25）", "删除（566）", "谱面修正（363）", "其他（96）"], kinds
 
-    # Months are written once, where they start, and on the open day.
+    # Months repeat at version boundaries and on the open day.
     months = page.locator(".day-row .month").evaluate_all(
         "ms => ms.slice(0, 4).map(m => [m.textContent, getComputedStyle(m).opacity])")
-    assert months == [["2026 12月", "1"], ["2026 11月", "1"], ["2026 11月", "0"], ["2026 10月", "1"]], months
+    assert months == [["2026 12月", "1"], ["2026 12月", "1"], ["2026 11月", "1"], ["2026 11月", "0"]], months
 
     # One bar per day, longest for the busiest one, and the same direction as the list.
-    assert page.locator("#railBars i").count() == 313
-    assert page.locator("#railBars i.launch").count() == 22
+    assert page.locator("#railBars i").count() == 314
+    assert page.locator("#railBars i.launch").count() == 23
     bars = page.locator("#railBars i").evaluate_all(
         "bs => bs.map(b => [parseFloat(b.style.top), parseFloat(b.style.width)])")
     assert bars[0][0] > bars[-1][0] and max(bars, key=lambda b: b[1])[1] == 100
 
-    rows.nth(1).click()
+    rows.nth(2).click()
     assert today() == "2026-11-26"
     assert detail.locator(".entry").count() == 12
     assert "PEACE BREAKER" in detail.inner_text()
@@ -108,9 +108,9 @@ def check_date_log(page):
     assert first.locator(".entry-side").inner_text().split() == ["MAS", "13.0", "ULT", "15.6"]
     if narrow:
         assert detail.evaluate("d => d.previousElementSibling.dataset.day") == "2026-11-26"
-        rows.nth(1).click()
+        rows.nth(2).click()
         assert detail.is_hidden()
-        rows.nth(1).click()
+        rows.nth(2).click()
         assert detail.is_visible()
     else:
         # The feed fills the width, and only days near the viewport have contents.
@@ -118,7 +118,7 @@ def check_date_log(page):
         box = feed.bounding_box()
         assert abs(box["x"] + box["width"] - stage["x"] - stage["width"]) < 3
         assert detail.bounding_box()["width"] > box["width"] - 110
-        assert page.locator(".day").count() == 313
+        assert page.locator(".day").count() == 314
         assert page.locator(".day:not([data-pending])").count() < 40
         page.wait_for_timeout(200)
         assert abs(feed_offset()) < 3, feed_offset()
@@ -140,7 +140,7 @@ def check_date_log(page):
         page.wait_for_function("() => document.querySelector('.day.current').dataset.day < '2026-10-29'")
         assert today() < "2026-10-29" and current.is_visible()
         # The version logo stays in view beside its days, on a line that spans them.
-        assert page.locator(".ver-span").count() == 22
+        assert page.locator(".ver-span").count() == 23
         span = page.locator(".ver-span.current")
         logo = span.locator(".ver-line img").bounding_box()
         assert 0 <= logo["y"] - box["y"] < 20, (logo, box)
@@ -179,7 +179,7 @@ def check_date_log(page):
     assert today() == "2015-07-16"
     rail.focus()
     page.keyboard.press("Home")
-    assert today() == "2026-12-04"
+    assert today() == "2026-12-10"
     page.mouse.move(700, 5)
 
     # Era buttons land on launch days; long groups lead with the hardest charts and expand.
@@ -225,7 +225,7 @@ def check_date_log(page):
     page.locator('#diff [data-d="EXP"]').click()
     assert entry.locator(".entry-side").inner_text().split() == ["EXP", "8.5", "→", "8.0", "−0.5"]
     page.locator("#quickReset").click()
-    assert count.inner_text() == "313 个日期 · 5,883 条变动"
+    assert count.inner_text() == "314 个日期 · 6,056 条变动"
     page.locator("#q").fill("no such song")
     assert page.locator("#dayList .empty").is_visible()
     assert page.locator(".entry:visible").count() == 0 and page.locator("#railBars i").count() == 0
@@ -253,7 +253,7 @@ def check_date_log(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#quickReset").click()
     page.locator('#viewSwitch [data-view="matrix"]').click()
-    assert count.inner_text() == "2,316 首曲目 · 8,417 张谱面"
+    assert count.inner_text() == "2,342 首曲目 · 8,525 张谱面"
 
 
 def exercise(url):
@@ -367,7 +367,7 @@ def exercise(url):
             assert not page.locator("dialog").is_visible()
             page.locator(".song").first.click()
             page.wait_for_selector("dialog[open] .mini")
-            assert page.locator(".mini tbody tr").count() == 22
+            assert page.locator(".mini tbody tr").count() == 23
             assert page.locator("#detail > :last-child").evaluate(
                 "element => element.classList.contains('mini')"
             )
@@ -402,9 +402,9 @@ def exercise(url):
             assert not ignore.is_checked()
             page.locator("#q").fill("Dual Fractal")
             headers = page.locator(".vhead strong")
-            assert headers.count() == 22
+            assert headers.count() == 23
             ignore.check()
-            assert 0 < headers.count() < 22
+            assert 0 < headers.count() < 23
             assert headers.first.inner_text() == "STAR PLUS"
             assert "—" not in page.locator(".cell").all_text_contents()
             page.locator("#q").fill("Sinfonie Nr. 9 d-moll op. 125")
@@ -412,10 +412,10 @@ def exercise(url):
             assert page.locator(".song").count() == 2
             assert page.locator(".diffhead").is_visible()
             ignore.uncheck()
-            assert headers.count() == 22
+            assert headers.count() == 23
             ignore.check()
             page.locator("#reset").click()
-            assert not ignore.is_checked() and headers.count() == 22
+            assert not ignore.is_checked() and headers.count() == 23
             page.locator("#filters").click()
             page.locator("#q").fill("天体観測")
             page.locator(".song").first.click()
@@ -445,8 +445,8 @@ def exercise(url):
             assert not errors, errors
             assert not history_requests, history_requests
             assert not gz_requests, gz_requests
-            assert page.locator("#coverage").inner_text() == "日服 · MATE"
-            assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-09"
+            assert page.locator("#coverage").inner_text() == "日服 · MATE PLUS"
+            assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-10"
             page.locator("#filters").click()
             page.locator("#ver").select_option(label="MATE")
             page.locator("#q").fill("星界のプレアデス")
@@ -468,10 +468,10 @@ def exercise(url):
             single_link_box = page.locator(".single .score-link").first.bounding_box()
             assert single_link_box is not None
             assert single_link_box["width"] >= 24 and single_link_box["height"] >= 24
-            # Verify new filters: availability (exact 93 genuine MATE debuts), displayLevel, deltaKind
+            # Verify new filters: availability (exact 29 genuine MATE PLUS debuts), displayLevel, deltaKind
             page.locator("#reset").click()
             page.locator("#availability").select_option("latestNew")
-            assert page.locator("#count").inner_text().startswith("93 首曲目")
+            assert page.locator("#count").inner_text().startswith("29 首曲目")
             page.locator("#availability").select_option("")
             page.locator("#displayLevel").select_option("15+")
             assert page.locator("#filterBadge").inner_text() == "1"
@@ -563,8 +563,8 @@ def exercise(url):
             page.locator(".song").first.click()
             page.wait_for_function("document.querySelector('dialog[open] h2')?.textContent === \"Alice's Suitcase\"")
             assert "SUN · 2023-03-23" in page.locator("dialog .dossier-kpis").inner_text()
-            assert "8 / 22" in page.locator("dialog .dossier-kpis").inner_text()
-            assert page.locator("dialog .mini tbody tr:not(.row-collapsed)").count() == 8
+            assert "9 / 23" in page.locator("dialog .dossier-kpis").inner_text()
+            assert page.locator("dialog .mini tbody tr:not(.row-collapsed)").count() == 9
             assert "'23-03-23" in page.locator('dialog .mini tr[data-vi="14"]').inner_text()
             if width < 760:
                 mini_w = page.locator("dialog .mini").evaluate("el => el.clientWidth")
@@ -581,11 +581,17 @@ def exercise(url):
             page.keyboard.press("Escape")
             page.wait_for_function("!document.querySelector('dialog').open")
 
+            # A returning WE chart has one timeline searchable by either music ID.
+            for old, new in [(8009, 8306), (8008, 8309), (8085, 8329), (8104, 8338)]:
+                for number in (old, new):
+                    page.locator("#q").fill(f"#{number}")
+                    assert page.locator(".song").count() == 1
+                    assert page.locator(".cell.restored").count() >= 1
             page.locator("#q").fill("#8306")
             page.locator(".song").first.click()
             page.wait_for_selector("dialog[open] .detailmeta.WE")
             assert page.locator("dialog .cdate-tag.tag-rs").count() == 1
-            assert "复活" not in page.locator("dialog .dossier-kpis").inner_text()
+            assert "复活" in page.locator("dialog .dossier-kpis").inner_text()
             page.keyboard.press("Escape")
             page.wait_for_function("!document.querySelector('dialog').open")
             page.locator('#diff [data-d=""]').click()
@@ -636,21 +642,21 @@ def exercise(url):
 
             page.locator("#quickReset").click()
             total = page.locator("#count").inner_text()
-            assert total.startswith("2,316 首曲目"), total
+            assert total.startswith("2,342 首曲目"), total
             page.locator("#filters").click()
             counts = []
             for state in ("active", "archived"):
                 page.locator("#availability").select_option(state)
                 counts.append(int(page.locator("#count").inner_text().split()[0].replace(",", "")))
-            assert sum(counts) == 2314, counts
+            assert counts == [1786, 554], counts
             page.locator("#availability").select_option("")
             page.locator("#filters").click()
             page.locator("#q").fill("2026-11-26")
             assert page.locator(".song").count() >= 4
             page.locator("#quickReset").click()
             # Verify Era Quick-Jump round-trip (MATE -> NEW -> 初代) & keyboard cell inspection
-            page.locator('#eraJumps [data-era="21"]').click()
-            assert page.locator('#eraJumps [data-era="21"]').get_attribute("aria-pressed") == "true"
+            page.locator('#eraJumps [data-era="22"]').click()
+            assert page.locator('#eraJumps [data-era="22"]').get_attribute("aria-pressed") == "true"
             page.locator('#eraJumps [data-era="12"]').click()
             assert page.locator('#eraJumps [data-era="12"]').get_attribute("aria-pressed") == "true"
             page.locator('#eraJumps [data-era="0"]').click()

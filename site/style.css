@@ -3465,8 +3465,8 @@ span.modal-link {
   }
 }
 
-/* Responsive Compact Tablet / Landscape Header (761px - 920px) */
-@media (max-width: 920px) and (min-width: 761px) {
+/* Compact tablet and landscape header */
+@media (max-width: 1040px) and (min-width: 761px) {
   .bar {
     gap: 8px;
   }
@@ -3477,6 +3477,18 @@ span.modal-link {
 
   .repo {
     padding-left: 8px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .repo span,
+  .view-switch svg,
+  .view-switch i {
+    display: none;
+  }
+
+  .view-switch button {
+    padding-inline: 8px;
   }
 }
 

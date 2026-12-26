@@ -19,4 +19,5 @@ https://chunithm.sega.jp/10th/_nuxt/chunithm_luminous_plus_logo.DzYu_58H.png
 https://chunithm.sega.jp/10th/_nuxt/chunithm_verse_logo.CYeC9Uul.png
 https://chunithm.sega.jp/10th/_nuxt/chunithm_xverse_logo.fGCt9ojV.png
 https://info-chunithm.sega.jp/wp-content/uploads/2025/10/f36dfe496b891ec70c7af07cf754283e.png (upper-right logo)
-https://chunithm.sega.jp/storage/top/pc/top_main_logo.webp
+https://chunithm.sega.jp/storage/top/pc/top_main_logo.webp (MATE)
+https://chunithm.sega.jp/storage/top/pc/top_main_logo.webp (MATE PLUS)

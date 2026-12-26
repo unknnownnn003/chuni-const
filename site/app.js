@@ -78,6 +78,7 @@ const SHORT_VER = {
   "X-VERSE": "X-VRS",
   "X-VERSE-X": "XV-X",
   MATE: "MATE",
+  "MATE PLUS": "MATE+",
 };
 
 const WIKI_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 2.5h7.6a1.7 1.7 0 0 1 1.7 1.7v9.3H4.7a1.5 1.5 0 0 1-1.5-1.5V2.5Zm0 9.3h9.3M5.8 5.5h4.4M5.8 8h3.2" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1104,7 +1105,7 @@ function clearCellInspector(forceUnpin = false) {
 
 /* Horizontal Scrubber & Era Active Sync */
 function eraOf(vi) {
-  return vi >= 21 ? 21 : vi >= 18 ? 18 : vi >= 12 ? 12 : 0;
+  return vi >= 21 ? 22 : vi >= 18 ? 18 : vi >= 12 ? 12 : 0;
 }
 
 function markEra(era) {
@@ -1181,7 +1182,7 @@ function updateScrubberAndEra() {
     explicitEra = null;
     explicitTargetLeft = null;
     if (maxScroll > 0 && table.scrollLeft >= maxScroll - 4) {
-      activeEra = 21;
+      activeEra = 22;
     } else {
       activeEra = eraOf(firstVi);
     }
@@ -1646,7 +1647,7 @@ function mountTrajectoryChart(container, s) {
     btnActive.textContent = "收录期";
     const btnFull = document.createElement("button");
     btnFull.type = "button";
-    btnFull.textContent = "全 22 代";
+    btnFull.textContent = `全 ${db.versions.length} 代`;
     const syncDom = () => {
       btnActive.setAttribute("aria-pressed", String(zoomActiveDomain));
       btnFull.setAttribute("aria-pressed", String(!zoomActiveDomain));
