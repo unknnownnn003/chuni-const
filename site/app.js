@@ -96,8 +96,7 @@ let db,
   openedSongId = null,
   openedFromMatrixKey = false,
   transitionSeq = 0,
-  frame = 0,
-  range = "",
+  range = null,
   zoom = 1,
   composing = false,
   pinnedState = null,
@@ -147,8 +146,7 @@ function layoutDims() {
   };
 }
 
-function contentMaxScrollLeft() {
-  const { pin, diff, col } = layoutDims();
+function contentMaxScrollLeft({ pin, diff, col } = layoutDims()) {
   const contentW = (pin + diff + columns.length * col) * zoom;
   return Math.max(0, contentW - table.clientWidth);
 }
@@ -156,6 +154,7 @@ function contentMaxScrollLeft() {
 async function pack(url) {
   const res = await fetch(url);
   if (!res.ok) throw Error(`HTTP ${res.status}`);
+  if (url.endsWith(".json")) return res.json();
   const bytes = await res.arrayBuffer(); // Supports both plain .json and .json.gz
   const stream =
     new Uint8Array(bytes)[0] === 31
@@ -195,11 +194,16 @@ function verIndexOfDate(day) {
   return d < db.versions[0][1] ? 0 : db.versions.length - 1;
 }
 
+function versionEvents(c, vi) {
+  return c.events.filter((ev) => ev[2] === vi);
+}
+
 /** The day a chart took on the constant it has in this version. */
 function constDate(c, vi) {
   if (vi === c.first && c.debutVer === vi) return c.debutDate;
-  const day = c.ccDates?.get(vi) || db.versions[vi][1];
-  const back = c.eventsByVer?.get(vi)?.find((ev) => ev[0] === "rs")?.[1];
+  const events = versionEvents(c, vi);
+  const day = events.findLast((ev) => ev[0] === "cc")?.[1] || db.versions[vi][1];
+  const back = events.find((ev) => ev[0] === "rs")?.[1];
   // A chart that returned during the version had no constant before that day.
   return back > day && c.timeline[vi - 1]?.[0] !== "present" ? back : day;
 }
@@ -215,12 +219,12 @@ function aprilFoolsWindowInVer(s, vi) {
   return null;
 }
 
-function computeFlag(c, i, s) {
+function change(c, i) {
   const b = c.timeline[i];
   if (!b || b[0] !== "present") return "";
   const marks = c.marks?.[i] || [];
   if (marks.includes("restored")) {
-    if (s?.isAprilFools) {
+    if (c.isAprilFools) {
       if (i !== c.first && c.timeline[i - 1]?.[0] !== "present") {
         return "restored";
       }
@@ -234,10 +238,6 @@ function computeFlag(c, i, s) {
   const prev = c.prevPresent[i];
   if (!prev || prev[1] == null) return "";
   return b[1] > prev[1] ? "up" : b[1] < prev[1] ? "down" : "";
-}
-
-function change(c, i) {
-  return c.flags ? c.flags[i] : computeFlag(c, i);
 }
 
 function cover(s) {
@@ -275,16 +275,13 @@ function midVersionRemoval(s, c, i) {
     : "";
 }
 
-function buildCellHint(s, c, i) {
+function buildCellHint(s, c, i, flag = change(c, i)) {
   const cell = c.timeline[i];
-  const flag = change(c, i);
-  const verEvents = c.eventsByVer?.get(i) || [];
-  const afWin = aprilFoolsWindowInVer(s, i);
   if (!cell) {
     if (s?.isAprilFools && c.debutVer !== -1 && i > c.debutVer) {
       return "非愚人节开放期";
     }
-    const rmEv = verEvents.find((ev) => ev[0] === "rm");
+    const rmEv = c.events.find((ev) => ev[2] === i && ev[0] === "rm");
     if (rmEv) {
       return `暂时删除 ${rmEv[1]}${rmEv[4] === "i" ? "（推断）" : ""}`;
     }
@@ -303,6 +300,8 @@ function buildCellHint(s, c, i) {
   if (cell[0] !== "present") {
     return [states[cell[0]], cell[4]].filter(Boolean).join(" · ") || "未收录";
   }
+  const verEvents = versionEvents(c, i);
+  const afWin = aprilFoolsWindowInVer(s, i);
   const delta = c.deltas?.[i] || 0;
   const prev = c.prevPresent?.[i];
   const rsEv = verEvents.find((ev) => ev[0] === "rs");
@@ -375,7 +374,7 @@ function cellHtml(s, c, ci, i, tutorial, isLastRow) {
     isPresent = cell?.[0] === "present",
     flag = change(c, i),
     label = value(cell, c.d === "WE"),
-    hint = buildCellHint(s, c, i);
+    hint = buildCellHint(s, c, i, flag);
   const v0Cls =
     i === 0 && (flag === "first" || flag === "released") ? " v0-debut" : "";
   const midCls = midVersionRemoval(s, c, i) ? " mid-removed" : "";
@@ -590,9 +589,41 @@ function switchView(next) {
     scrollers().forEach((el, i) => el.scrollTo(...scroll[i]));
     showCount(text);
     if (view === "date") dateView.refreshEra();
-    else updateScrubberAndEra();
+    else {
+      draw();
+      updateScrubberAndEra();
+      updateVerticalThumb();
+    }
   } else {
     update();
+  }
+}
+
+function buildSearchIndex() {
+  for (const s of db.songs) {
+    s.search = norm(
+      [
+        s.title,
+        s.artist.trim(),
+        s.num,
+        ...(s.nums || []),
+        s.debutDate,
+        s.removedDate,
+        ...s.aliases,
+        ...(s.credits || []).map(([name]) => name),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+
+    for (const c of s.charts) {
+      const evDates = c.events.map((ev) => ev[1]);
+      c.search = norm(
+        [...c.designers, ...c.weVariants, c.debutDate, c.removedDate, ...evDates]
+          .filter(Boolean)
+          .join("\n"),
+      );
+    }
   }
 }
 
@@ -617,6 +648,7 @@ function update({ resetX = false } = {}) {
 
   const rawQuery = $("q").value.trim();
   const query = norm(rawQuery);
+  if (query && db.songs[0]?.search == null) buildSearchIndex();
   const exactNumQuery = /^#\d+$/.test(rawQuery)
     ? Number(rawQuery.slice(1))
     : null;
@@ -642,6 +674,7 @@ function update({ resetX = false } = {}) {
     return;
   }
 
+  const needsLevels = sort === "level" || sort === "levelAsc" || sort === "delta";
   const hasCellConstraint =
     dispLvl !== "" || loNum != null || hiNum != null || deltaKind !== "";
 
@@ -653,7 +686,7 @@ function update({ resetX = false } = {}) {
     const match =
       exactNumQuery != null
         ? s.num === exactNumQuery || Boolean(s.nums?.includes(exactNumQuery))
-        : s.search.includes(query);
+        : !query || s.search.includes(query);
 
     const filterCtx = { vi, dispLvl, loNum, hiNum, deltaKind, tutorial };
 
@@ -682,7 +715,7 @@ function update({ resetX = false } = {}) {
     let level = -1;
     let levelAsc = Infinity;
     let maxDelta = 0;
-    if (!tutorial) {
+    if (!tutorial && needsLevels) {
       for (const c of cs) {
         if (c.d === "WE") continue;
         for (const i of selectedVersions) {
@@ -793,7 +826,7 @@ function update({ resetX = false } = {}) {
   );
 
   table.scrollTop = 0;
-  range = "";
+  range = null;
   draw();
 
   if (resetX || vi !== "") {
@@ -869,27 +902,45 @@ function songSublineHtml(s) {
   return `${pills.join("")}${artistHtml}`;
 }
 
-function draw() {
+function draw(deltaY = 0) {
   if (!db) return;
   let l = 0,
     r = groups.length;
-  const y = table.scrollTop / zoom - 180;
+  const top = table.scrollTop / zoom;
+  const height = table.clientHeight / zoom;
+  // Cover two more scroll steps in the direction of a fling. Keep jumps
+  // and scrollbar scrubbing bounded to the normal window.
+  const step = deltaY / zoom;
+  const ahead = Math.abs(step) < height / 2 ? Math.min(height, Math.abs(step) * 2) : 0;
+  const y = top - (step < 0 ? Math.max(180, ahead) : 180);
+  const bottom = top + height + (step > 0 ? Math.max(220, ahead) : 220);
   while (l < r) {
     const m = (l + r) >> 1;
     if (groups[m].end < y) l = m + 1;
     else r = m;
   }
   let end = l;
-  while (
-    end < groups.length &&
-    groups[end].y < y + table.clientHeight / zoom + 400
-  )
-    end++;
-  const key = `${l}/${end}`;
-  if (key === range) return;
-  range = key;
+  while (end < groups.length && groups[end].y < bottom) end++;
+  const prev = range;
+  if (prev && prev.start === l && prev.end === end) return;
+  range = { start: l, end };
 
-  const html = groups
+  const body = $("body");
+  if (!prev || l >= prev.end || end <= prev.start) {
+    body.innerHTML = blocksHtml(l, end) ||
+      '<p class="empty">没有符合条件的曲目。请调整筛选或搜索词。</p>';
+    return;
+  }
+
+  // Keep overlapping rows, including their decoded covers and keyboard focus.
+  for (let i = prev.start; i < l; i++) body.firstElementChild.remove();
+  for (let i = prev.end; i > end; i--) body.lastElementChild.remove();
+  if (l < prev.start) body.insertAdjacentHTML("afterbegin", blocksHtml(l, prev.start));
+  if (end > prev.end) body.insertAdjacentHTML("beforeend", blocksHtml(prev.end, end));
+}
+
+function blocksHtml(l, end) {
+  return groups
     .slice(l, end)
     .map(({ s, cs, y, tutorial }, offset) => {
       const absIdx = l + offset;
@@ -927,7 +978,7 @@ function draw() {
       const spanTier = Math.min(5, spanCount);
       const hasExtraSub = Boolean(s.disambig);
       const disambigCls = hasExtraSub ? " has-disambig" : "";
-      return `<div class="block${absIdx & 1 ? " alt" : ""}" style="top:${y}px">
+      return `<div class="block${absIdx & 1 ? " alt" : ""}" style="top:${y}px;height:${spanCount * ROW_H}px">
         <div class="song-cell${spanCount < 2 ? " single" : ""}" data-span="${spanTier}"${genreAttr} style="grid-row:span ${spanCount}">
           <button type="button" class="song${disambigCls}" data-id="${escape(s.id)}" title="${escape(`${s.title} — ${s.artist || "曲师未知"}`)}">${cover(s)}<span class="song-copy"><strong lang="ja">${escape(s.title)}</strong><small>${songSublineHtml(s)}</small></span></button>
           ${songLinks(s)}
@@ -935,9 +986,6 @@ function draw() {
       </div>`;
     })
     .join("");
-
-  $("body").innerHTML =
-    html || '<p class="empty">没有符合条件的曲目。请调整筛选或搜索词。</p>';
 }
 
 /* Crosshair Row/Column Highlight & Live HUD Cell Inspector */
@@ -986,7 +1034,7 @@ function renderCellInspectorByData(
   const cell = c.timeline[vi];
   const flag = change(c, vi);
   const label = value(cell, c.d === "WE");
-  const hint = buildCellHint(s, c, vi);
+  const hint = buildCellHint(s, c, vi, flag);
 
   const host = $("cellInspector");
   host.replaceChildren();
@@ -1108,7 +1156,10 @@ function eraOf(vi) {
   return vi >= 21 ? 22 : vi >= 18 ? 18 : vi >= 12 ? 12 : 0;
 }
 
+let markedEra;
 function markEra(era) {
+  if (era === markedEra) return;
+  markedEra = era;
   for (const btn of $("eraJumps").querySelectorAll("button[data-era]")) {
     const isAct = Number(btn.dataset.era) === era;
     btn.classList.toggle("active", isAct);
@@ -1118,54 +1169,51 @@ function markEra(era) {
 
 let matrixWidth = 0, columnWidth = 0, atLastVersion = false;
 
+// Recompute geometry on resize, zoom and column changes, never on each pan.
+let scrubLayout;
 function updateScrubberAndEra() {
   if (!db || view !== "matrix") return;
-  const maxScroll = contentMaxScrollLeft();
-  if (matrixWidth === table.clientWidth) {
-    atLastVersion = maxScroll > 0 && table.scrollLeft >= maxScroll - 2;
-  }
-  const scrubber = $("scrubber");
-  if (columns.length <= 1 || maxScroll <= 4) {
-    scrubber.hidden = true;
-  } else {
-    scrubber.hidden = false;
-    const { pin, diff, col } = layoutDims();
-    const totalScrollableColsW = Math.max(1, columns.length * col * zoom);
-    const visibleColsW = Math.max(
-      col * zoom,
-      table.clientWidth - (pin + diff) * zoom,
-    );
-    const thumb = $("scrubThumb");
-    const ratio = Math.min(1, Math.max(0.12, visibleColsW / totalScrollableColsW));
-    const progress =
-      maxScroll > 0 ? Math.min(1, Math.max(0, table.scrollLeft / maxScroll)) : 0;
-    const widthPct = ratio * 100;
-    const leftPct = progress * (100 - widthPct);
-    thumb.style.width = `${widthPct.toFixed(2)}%`;
-    thumb.style.left = `${leftPct.toFixed(2)}%`;
-
-    const newPos = columns.indexOf(12);
-    const versePos = columns.indexOf(18);
-    $("markNew").hidden = newPos === -1;
-    if (newPos !== -1) {
-      $("markNew").style.left = `${((newPos / columns.length) * 100).toFixed(1)}%`;
-    }
-    $("markVerse").hidden = versePos === -1;
-    if (versePos !== -1) {
-      $("markVerse").style.left = `${((versePos / columns.length) * 100).toFixed(1)}%`;
-    }
-  }
-
-  const { pin, diff, col } = layoutDims();
+  const { scrollLeft, clientWidth } = table;
+  const dims = layoutDims();
+  const { pin, diff, col } = dims;
+  const maxScroll = contentMaxScrollLeft(dims);
   const effectiveCol = Math.max(1, col * zoom);
-  const availW = Math.max(effectiveCol, table.clientWidth - (pin + diff) * zoom);
+  const availW = Math.max(effectiveCol, clientWidth - (pin + diff) * zoom);
+  const visible = columns.length > 1 && maxScroll > 4;
+  $("scrubber").hidden = !visible;
+  let travel = 0;
+  if (visible) {
+    const ratio = Math.min(1, Math.max(0.12, availW / (columns.length * effectiveCol)));
+    $("scrubThumb").style.width = `${(ratio * 100).toFixed(2)}%`;
+    travel = (1 / ratio - 1) * 100;
+    for (const [id, vi] of [["markNew", 12], ["markVerse", 18]]) {
+      const pos = columns.indexOf(vi);
+      const mark = $(id);
+      mark.hidden = pos === -1;
+      if (pos !== -1) mark.style.left = `${((pos / columns.length) * 100).toFixed(1)}%`;
+    }
+  }
+  scrubLayout = { clientWidth, maxScroll, effectiveCol, availW, travel };
+  syncHorizontalScroll(scrollLeft);
+}
+
+function syncHorizontalScroll(scrollLeft) {
+  lastLeft = scrollLeft;
+  const { clientWidth, maxScroll, effectiveCol, availW, travel } = scrubLayout;
+  if (matrixWidth === clientWidth) {
+    atLastVersion = maxScroll > 0 && scrollLeft >= maxScroll - 2;
+  }
+  if (travel) {
+    const progress = Math.min(1, Math.max(0, scrollLeft / maxScroll));
+    $("scrubThumb").style.transform = `translateX(${(progress * travel).toFixed(3)}%)`;
+  }
   const firstPos = Math.min(
     Math.max(0, columns.length - 1),
-    Math.max(0, Math.round(table.scrollLeft / effectiveCol)),
+    Math.max(0, Math.round(scrollLeft / effectiveCol)),
   );
   const lastPos = Math.min(
     Math.max(0, columns.length - 1),
-    Math.max(firstPos, Math.floor((table.scrollLeft + availW - 4) / effectiveCol)),
+    Math.max(firstPos, Math.floor((scrollLeft + availW - 4) / effectiveCol)),
   );
   const firstVi = columns[firstPos] ?? 0;
   const lastVi = columns[lastPos] ?? 0;
@@ -1179,14 +1227,14 @@ function updateScrubberAndEra() {
     activeEra = explicitEra;
     if (
       explicitTargetLeft != null &&
-      Math.abs(table.scrollLeft - explicitTargetLeft) <= 4
+      Math.abs(scrollLeft - explicitTargetLeft) <= 4
     ) {
       explicitTargetLeft = null;
     }
   } else {
     explicitEra = null;
     explicitTargetLeft = null;
-    if (maxScroll > 0 && table.scrollLeft >= maxScroll - 4) {
+    if (maxScroll > 0 && scrollLeft >= maxScroll - 4) {
       activeEra = 22;
     } else {
       activeEra = eraOf(firstVi);
@@ -1208,8 +1256,9 @@ function jumpToEra(targetVerIdx) {
   const chosenVi = columns[pos];
   explicitEra = targetVerIdx;
 
-  const { col } = layoutDims();
-  const maxLeft = contentMaxScrollLeft();
+  const dims = layoutDims();
+  const { col } = dims;
+  const maxLeft = contentMaxScrollLeft(dims);
   const targetLeft =
     targetVerIdx >= 21
       ? maxLeft
@@ -1345,12 +1394,12 @@ function snapshotTable(s, autoCollapse) {
 
           let dateSub = "";
           if (c) {
-            const verEvents = c.eventsByVer?.get(i) || [];
+            const verEvents = versionEvents(c, i);
             const afWin = aprilFoolsWindowInVer(s, i);
             if (isPresent) {
               const midRemoval = midVersionRemoval(s, c, i);
               const rsEv = verEvents.find((ev) => ev[0] === "rs");
-              const ccDate = c.ccDates?.get(i);
+              const ccDate = verEvents.findLast((ev) => ev[0] === "cc")?.[1];
               if (midRemoval) {
                 dateSub = `<small class="date-sub rem-sub">${escape(shortSubDate(midRemoval, startOn))} 删</small>`;
               } else if (afWin) {
@@ -1879,7 +1928,7 @@ function mountTrajectoryChart(container, s) {
         btn.className = `traj-step${dirCls}`;
         const vName = db.versions[st.i][0];
         const shortV = SHORT_VER[vName] || vName;
-        const rsEv = c.eventsByVer?.get(st.i)?.find((ev) => ev[0] === "rs");
+        const rsEv = versionEvents(c, st.i).find((ev) => ev[0] === "rs");
         const stepDate =
           st.i === c.first
             ? c.debutDate || db.versions[st.i][1]
@@ -2852,51 +2901,39 @@ async function init() {
     s.isAprilFools = Boolean(s.af);
     s.hasCourse = s.charts.some((c) => c.e?.some((ev) => ev[0] === "cm"));
 
-    s.search = norm(
-      [
-        s.title,
-        s.artist.trim(),
-        s.num,
-        ...(s.nums || []),
-        s.debutDate,
-        s.removedDate,
-        ...s.aliases,
-        ...(s.credits || []).map(([name]) => name),
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    );
-
     let songFirst = Infinity,
       songLast = -1;
 
     for (const c of s.charts) {
       let ptr = 0,
         code = 0;
-      c.timeline = db.versions.map((_, i) => {
-        if (c.cells[ptr] === i) {
-          code = c.cells[ptr + 1];
-          ptr += 2;
-        }
-        return db.cells[code];
-      });
-      c.first = c.timeline.findIndex((v) => v?.[0] === "present");
-      c.last = -1;
-      c.prevPresent = new Array(db.versions.length).fill(null);
+      const count = db.versions.length;
+      c.timeline = new Array(count);
+      c.prevPresent = new Array(count);
+      c.deltas = new Array(count).fill(0);
+      c.first = c.last = -1;
       let lastSeen = null;
       let minVal = Infinity,
         maxVal = -Infinity;
       const weTags = [];
 
-      for (let i = 0; i < c.timeline.length; i++) {
+      // Decode the sparse timeline and derive chart statistics in one pass.
+      for (let i = 0; i < count; i++) {
+        if (c.cells[ptr] === i) {
+          code = c.cells[ptr + 1];
+          ptr += 2;
+        }
+        const cell = db.cells[code];
+        c.timeline[i] = cell;
         c.prevPresent[i] = lastSeen;
-        const cell = c.timeline[i];
         if (cell?.[0] === "present") {
+          if (c.first === -1) c.first = i;
           c.last = i;
           if (c.d === "WE") {
             const wt = `${cell[2] ?? ""}★${cell[1] ?? ""}`;
             if (wt && weTags[weTags.length - 1] !== wt) weTags.push(wt);
           } else if (cell[1] != null) {
+            if (lastSeen?.[1] != null) c.deltas[i] = cell[1] - lastSeen[1];
             if (cell[1] < minVal) minVal = cell[1];
             if (cell[1] > maxVal) maxVal = cell[1];
           }
@@ -2905,45 +2942,16 @@ async function init() {
       }
 
       c.debutDate = c.r || s.debutDate;
-      c.debutVer = verIndexOfDate(c.debutDate);
+      c.debutVer = c.r ? verIndexOfDate(c.r) : s.debutVer;
       c.removedDate = c.x || s.removedDate;
       c.removedVer = verIndexOfDate(c.removedDate);
       c.removedInferred = !c.x && s.removedInferred;
 
       c.events = c.e || [];
-      c.eventsByVer = new Map();
-      c.ccDates = new Map();
-      for (const ev of c.events) {
-        const vi = ev[2];
-        if (!c.eventsByVer.has(vi)) c.eventsByVer.set(vi, []);
-        c.eventsByVer.get(vi).push(ev);
-        if (ev[0] === "cc") c.ccDates.set(vi, ev[1]);
-      }
-
       c.weVariants = weTags;
       c.minVal = minVal === Infinity ? null : minVal;
       c.maxVal = maxVal === -Infinity ? null : maxVal;
-      c.flags = db.versions.map((_, i) => computeFlag(c, i, s));
-      c.deltas = db.versions.map((_, i) => {
-        if (c.d === "WE" || i === c.first) return 0;
-        const cell = c.timeline[i];
-        const prev = c.prevPresent[i];
-        if (
-          cell?.[0] !== "present" ||
-          cell[1] == null ||
-          !prev ||
-          prev[1] == null
-        )
-          return 0;
-        return cell[1] - prev[1];
-      });
-
-      const evDates = c.events.map((ev) => ev[1]);
-      c.search = norm(
-        [...c.designers, ...weTags, c.debutDate, c.removedDate, ...evDates]
-          .filter(Boolean)
-          .join("\n"),
-      );
+      c.isAprilFools = s.isAprilFools;
 
       if (c.first !== -1 && c.first < songFirst) songFirst = c.first;
       if (c.last > songLast) songLast = c.last;
@@ -3221,6 +3229,7 @@ function currentTopGroupIndex() {
 }
 
 function updateVerticalThumb() {
+  lastTop = table.scrollTop;
   const rail = $("vIndex");
   if (!db || rail.hidden || !groups.length) return;
   const maxTop = Math.max(0, table.scrollHeight - table.clientHeight);
@@ -3237,12 +3246,14 @@ function updateVerticalThumb() {
   );
   const thumbH = Math.max(14, Math.round(railH * ratio));
   const progress = Math.min(1, Math.max(0, table.scrollTop / maxTop));
-  const topPx = 6 + Math.round(progress * Math.max(0, railH - thumbH));
-  thumb.style.height = `${thumbH}px`;
-  thumb.style.top = `${topPx}px`;
-
+  const offset = Math.round(progress * Math.max(0, railH - thumbH));
   const gi = currentTopGroupIndex();
-  rail.setAttribute("aria-valuenow", String(gi + 1));
+  thumb.style.height = `${thumbH}px`;
+  thumb.style.transform = `translateY(${offset}px)`;
+  const value = String(gi + 1);
+  if (rail.getAttribute("aria-valuenow") !== value) {
+    rail.setAttribute("aria-valuenow", value);
+  }
 }
 
 function applyFisheye(normRatio) {
@@ -3393,9 +3404,8 @@ function scrubVerticalToRatio(ratio, clientY) {
     ratio >= 0.996
       ? maxTop
       : Math.min(maxTop, groups[targetGi].y * zoom);
+  // The scroll handler renders the final position once per frame.
   table.scrollTop = targetTop;
-  draw();
-  updateVerticalThumb();
   applyFisheye(ratio);
   renderVerticalPreview(targetGi, clientY);
 }
@@ -3489,13 +3499,16 @@ $("vIndex").addEventListener("keydown", (e) => {
 });
 
 /* Scroll, Resize & Scrubber */
+let lastLeft = 0, lastTop = 0;
 table.onscroll = () => {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(() => {
-    draw();
-    updateScrubberAndEra();
+  const { scrollLeft, scrollTop } = table;
+  if (view !== "matrix" || !scrubLayout) return;
+  if (scrollLeft !== lastLeft) syncHorizontalScroll(scrollLeft);
+  if (scrollTop !== lastTop) {
+    const deltaY = scrollTop - lastTop;
     updateVerticalThumb();
-  });
+    draw(vScrubbing ? 0 : deltaY);
+  }
 };
 
 let lastStageH = 0;
@@ -3531,11 +3544,11 @@ function scrubToClientX(clientX) {
   );
   cancelInertia();
   clearExplicitEra();
-  table.scrollLeft = ratio * contentMaxScrollLeft();
+  table.scrollLeft = ratio * scrubLayout.maxScroll;
 }
 
 $("scrubber").addEventListener("pointerdown", (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || !scrubLayout) return;
   scrubbing = true;
   $("scrubber").classList.add("scrubbing");
   $("scrubber").setPointerCapture(e.pointerId);
@@ -3573,6 +3586,7 @@ function zoomAt(next, x, y, moveX = 0, moveY = 0) {
   table.scrollTo(left, top);
   draw();
   updateScrubberAndEra();
+  updateVerticalThumb();
 }
 
 function zoomFromCenter(next) {
@@ -3610,16 +3624,64 @@ table.addEventListener(
   { passive: false },
 );
 
-/* Pointer Drag-to-Pan, Pinch-to-Zoom & High-Refresh-Rate Momentum Coasting */
-const pointers = new Map();
+// Let the browser pan and coast with one finger. Only a second contact
+// takes over the gesture for zooming the matrix around the pinch midpoint.
+let pinch = null, pendingPinch = null, pinchFrame = 0;
+function touchPair([a, b]) {
+  return {
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+    distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+  };
+}
+
+table.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 2) return;
+  if (e.cancelable) e.preventDefault();
+  pinch = touchPair(e.touches);
+  clearExplicitEra();
+}, { passive: false });
+
+table.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  pendingPinch = touchPair(e.touches);
+  if (!pinchFrame) pinchFrame = requestAnimationFrame(applyPinch);
+}, { passive: true });
+
+function applyPinch() {
+  pinchFrame = 0;
+  const next = pendingPinch;
+  pendingPinch = null;
+  const rect = table.getBoundingClientRect();
+  zoomAt(
+    pinch.distance ? zoom * next.distance / pinch.distance : zoom,
+    pinch.x - rect.left,
+    pinch.y - rect.top,
+    next.x - pinch.x,
+    next.y - pinch.y,
+  );
+  pinch = next;
+}
+
+function endPinch() {
+  if (pinchFrame) {
+    cancelAnimationFrame(pinchFrame);
+    applyPinch();
+  }
+  pinch = null;
+}
+table.addEventListener("touchend", endPinch);
+table.addEventListener("touchcancel", endPinch);
+
+/* Mouse and pen drag-to-pan */
+let pointer = null;
 let dragging = false;
+let dragPosition = null;
 let suppressClick = false;
 let suppressTimer = 0;
 let inertiaFrame = 0;
 let velX = 0,
   velY = 0,
-  accDx = 0,
-  accDy = 0,
   lastSampleTs = 0;
 
 function cancelInertia() {
@@ -3629,32 +3691,21 @@ function cancelInertia() {
   }
   velX = 0;
   velY = 0;
-  accDx = 0;
-  accDy = 0;
 }
 
 function startInertia() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || Math.hypot(velX, velY) < 0.32) return;
-  let lastTs = performance.now();
+  // Integrate the decay from release, keeping subpixel motion at high refresh rates.
+  const friction = -Math.log(0.92) / 16;
+  const duration = Math.log(Math.hypot(velX, velY) / 0.08) / friction;
+  const start = performance.now();
+  const left = table.scrollLeft, top = table.scrollTop;
   function step(now) {
-    const dt = Math.min(34, Math.max(1, now - lastTs));
-    lastTs = now;
-    const decay = Math.pow(0.92, dt / 16);
-    velX *= decay;
-    velY *= decay;
-    if (Math.hypot(velX, velY) < 0.08) {
-      inertiaFrame = 0;
-      return;
-    }
-    const prevL = table.scrollLeft,
-      prevT = table.scrollTop;
-    table.scrollBy(-velX * dt, -velY * dt);
-    if (table.scrollLeft === prevL && table.scrollTop === prevT) {
-      inertiaFrame = 0;
-      return;
-    }
-    inertiaFrame = requestAnimationFrame(step);
+    const elapsed = Math.min(duration, Math.max(0, now - start));
+    const distance = -Math.expm1(-friction * elapsed) / friction;
+    table.scrollTo(left - velX * distance, top - velY * distance);
+    inertiaFrame = elapsed < duration ? requestAnimationFrame(step) : 0;
   }
   inertiaFrame = requestAnimationFrame(step);
 }
@@ -3665,27 +3716,29 @@ function startDrag() {
   clearExplicitEra();
   clearTimeout(suppressTimer);
   table.classList.add("dragging");
-  for (const id of pointers.keys()) table.setPointerCapture(id);
+  table.setPointerCapture(pointer.id);
 }
 
 table.addEventListener("pointerdown", (e) => {
   cancelInertia();
-  if (e.button !== 0 || pointers.size >= 2) return;
-  if (!pointers.size) {
-    suppressClick = false;
-    lastSampleTs = performance.now();
-  }
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 2) startDrag();
+  if (e.button !== 0 || pointer) return;
+  suppressClick = false;
+  if (e.pointerType === "touch") return;
+  lastSampleTs = e.timeStamp;
+  pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  dragPosition = null;
 });
 
 table.addEventListener("pointermove", (e) => {
-  const previous = pointers.get(e.pointerId);
-  if (!previous) {
-    if (!dragging && e.pointerType !== "touch") {
+  if (e.pointerType === "touch") return;
+  if (!pointer || pointer.id !== e.pointerId) {
+    if (!dragging) {
       const cellEl = e.target.closest(".cell");
       if (cellEl && cellEl.dataset.sid) {
-        setCrosshair(Number(cellEl.dataset.vi), cellEl.dataset.rkey || "");
+        const vi = Number(cellEl.dataset.vi);
+        const rowKey = cellEl.dataset.rkey || "";
+        if (vi === activeColIdx && rowKey === activeRowKey) return;
+        setCrosshair(vi, rowKey);
         if (!pinnedState) {
           renderCellInspectorByData(
             cellEl.dataset.sid,
@@ -3702,52 +3755,41 @@ table.addEventListener("pointermove", (e) => {
   }
   const x = e.clientX,
     y = e.clientY;
-  const dx = x - previous.x,
-    dy = y - previous.y;
+  const dx = x - pointer.x,
+    dy = y - pointer.y;
   if (!dragging) {
     if (Math.hypot(dx, dy) < 5) return;
     startDrag();
   }
-  pointers.set(e.pointerId, { x, y });
+  pointer.x = x;
+  pointer.y = y;
 
-  if (pointers.size === 1) {
-    table.scrollBy(-dx, -dy);
-    const now = performance.now();
-    accDx += dx;
-    accDy += dy;
-    const dt = now - lastSampleTs;
-    if (dt >= 8) {
-      if (dt < 90) {
-        velX = velX * 0.35 + (accDx / dt) * 0.65;
-        velY = velY * 0.35 + (accDy / dt) * 0.65;
-      } else {
-        velX = 0;
-        velY = 0;
-      }
-      accDx = 0;
-      accDy = 0;
-      lastSampleTs = now;
-    }
-    return;
+  // Keep fractional deltas even if the browser rounds each scroll offset.
+  dragPosition ??= { left: table.scrollLeft, top: table.scrollTop };
+  const maxX = table.scrollWidth - table.clientWidth;
+  const maxY = table.scrollHeight - table.clientHeight;
+  dragPosition.left = Math.max(0, Math.min(maxX, dragPosition.left - dx));
+  dragPosition.top = Math.max(0, Math.min(maxY, dragPosition.top - dy));
+  table.scrollTo(dragPosition.left, dragPosition.top);
+  const dt = e.timeStamp - lastSampleTs;
+  if (dt > 0 && dt < 90) {
+    // Time-based smoothing keeps the same response at different input rates.
+    const weight = 1 - Math.pow(0.35, dt / 16);
+    velX += (dx / dt - velX) * weight;
+    velY += (dy / dt - velY) * weight;
+  } else if (dt >= 90) {
+    velX = velY = 0;
   }
-  velX = 0;
-  velY = 0;
-  const other = [...pointers.entries()].find(([id]) => id !== e.pointerId)[1];
-  const oldDistance = Math.hypot(previous.x - other.x, previous.y - other.y);
-  const distance = Math.hypot(x - other.x, y - other.y);
-  const rect = table.getBoundingClientRect();
-  zoomAt(
-    oldDistance > 1 ? (zoom * distance) / oldDistance : zoom,
-    (previous.x + other.x) / 2 - rect.left,
-    (previous.y + other.y) / 2 - rect.top,
-    dx / 2,
-    dy / 2,
-  );
+  lastSampleTs = e.timeStamp;
 });
 
 function endPointer(e) {
-  const wasDragging = dragging && pointers.size === 1;
-  if (!pointers.delete(e.pointerId) || pointers.size) return;
+  if (e.pointerType === "touch" && e.type === "pointercancel" && table.contains(e.target)) {
+    clearExplicitEra();
+  }
+  if (pointer?.id !== e.pointerId) return;
+  pointer = null;
+  const wasDragging = dragging;
   dragging = false;
   table.classList.remove("dragging");
   if (suppressClick) {
@@ -3756,7 +3798,7 @@ function endPointer(e) {
       suppressClick = false;
     }, 80);
   }
-  if (wasDragging && performance.now() - lastSampleTs < 75) {
+  if (wasDragging && e.type === "pointerup" && e.timeStamp - lastSampleTs < 75) {
     startInertia();
   }
 }
@@ -3767,6 +3809,7 @@ table.addEventListener("lostpointercapture", (e) => {
   if (e.target === table) endPointer(e);
 });
 table.addEventListener("pointerleave", (e) => {
+  if (e.pointerType === "touch") return;
   if (!dragging) {
     endPointer(e);
     restorePinnedOrClear();
@@ -3908,7 +3951,6 @@ function stepPinnedCell(dRow, dCol) {
     table.scrollLeft = colRight - availW;
   }
 
-  range = "";
   draw();
   updateScrubberAndEra();
   pinCell(targetRow.sid, targetRow.ci, targetVi, { announce: true });
@@ -3916,6 +3958,7 @@ function stepPinnedCell(dRow, dCol) {
 }
 
 table.addEventListener("keydown", (e) => {
+  cancelInertia();
   const { col } = layoutDims();
   const colPx = col * zoom;
   const rowPx = ROW_H * zoom * 2;

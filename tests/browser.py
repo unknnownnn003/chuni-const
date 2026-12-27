@@ -16,6 +16,44 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def check_momentum(viewport):
+    # Replay the same gesture with different input and animation frame intervals.
+    distances = viewport.evaluate("""v => {
+        const raf = window.requestAnimationFrame;
+        let next;
+        window.requestAnimationFrame = fn => { next = fn; return 1; };
+        v.setPointerCapture = () => {};
+        try {
+            return [60, 90, 120, 144, 165, 200, 240].map(hz => {
+                v.scrollTop = 0;
+                const send = (type, ms) => {
+                    const e = new PointerEvent(type, {
+                        bubbles: true, pointerId: 10, clientY: 400 - ms / 2
+                    });
+                    Object.defineProperty(e, "timeStamp", {value: ms});
+                    v.dispatchEvent(e);
+                };
+                send("pointerdown", 0);
+                for (let i = 1; i <= hz; i++) send("pointermove", i * 1000 / hz);
+                send("pointerup", 1000);
+                const top = v.scrollTop, start = performance.now();
+                if (Math.abs(top - 500) > 1) throw Error("Drag drift at " + hz + " Hz: " + top);
+                for (let i = 1; next && i <= hz; i++) {
+                    const step = next;
+                    next = null;
+                    step(start + i * 1000 / hz);
+                }
+                return v.scrollTop - top;
+            });
+        } finally {
+            delete v.setPointerCapture;
+            window.requestAnimationFrame = raf;
+            v.scrollTop = 0;
+        }
+    }""")
+    assert min(distances) > 70 and max(distances) - min(distances) <= 1, distances
+
+
 def check_touch(page, viewport):
     session = page.context.new_cdp_session(page)
     box = viewport.bounding_box()
@@ -31,9 +69,16 @@ def check_touch(page, viewport):
 
     viewport.evaluate("v => v.scrollTo(0, 0)")
     touch("touchStart", (x, y))
+    # Allow the native scroller to cross its gesture threshold before measuring.
+    touch("touchMove", (x - 20, y - 24))
     touch("touchMove", (x - 55, y - 65))
+    touch("touchMove", (x - 80, y - 95))
     touch("touchEnd")
-    assert viewport.evaluate("v => v.scrollLeft >= 50 && v.scrollTop >= 60")
+    page.wait_for_function("""() => {
+        const v = document.querySelector("#viewport");
+        return v.scrollLeft >= 50 && v.scrollTop >= 60;
+    }""")
+    assert not page.locator("dialog").is_visible()
     touch("touchStart", (x - 40, y), (x + 40, y))
     touch("touchMove", (x - 60, y), (x + 60, y))
     touch("touchEnd")
@@ -300,6 +345,8 @@ def exercise(url):
                 "s",
                 page.locator("#count").inner_text(),
             )
+            if width == 1440:
+                check_momentum(page.locator("#viewport"))
             initial_values = page.locator(".cell.released,.cell.first")
             assert initial_values.count() and initial_values.locator("i").count() == 0
             assert all(not text.startswith(("+", "＋", "◇")) for text in initial_values.all_text_contents())
@@ -350,6 +397,14 @@ def exercise(url):
             page.locator("#zoomReset").click()
             viewport.evaluate("v => v.scrollTo(0, 0)")
             page.wait_for_function("document.querySelector('.block').offsetTop === 0")
+            # One small scroll changes the window but keeps the overlapping rows.
+            kept = page.locator(".block").nth(2).element_handle()
+            viewport.evaluate("v => v.scrollTop = 350")
+            page.wait_for_function("document.querySelector('.block').offsetTop > 0")
+            assert kept.evaluate("row => row.isConnected")
+            viewport.evaluate("v => v.scrollTop = 0")
+            page.wait_for_function("document.querySelector('.block').offsetTop === 0")
+            assert kept.evaluate("row => row.isConnected")
             initial = page.locator(".song").first.bounding_box()["x"]
             viewport.evaluate("(v)=>v.scrollLeft=650")
             page.wait_for_timeout(100)

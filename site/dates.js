@@ -142,7 +142,7 @@ export function createDateView(ctx) {
     tip = $("railTip"),
     detail = $("dayDetail");
   let db,
-    events = [],
+    events,
     days = new Map(), // Shown days, oldest first: day -> { day, vi, items }
     kind = "",
     newestFirst = true,
@@ -152,14 +152,15 @@ export function createDateView(ctx) {
     sections = [], // Day sections of the feed, in display order
     jumpTop = null, // Feed position set by a jump, until the reader scrolls
     cols = null,
-    frame = 0,
+    dayIndex = new Map(),
+    rows = [],
     resizeTimer = 0,
     t0 = 0,
     t1 = 1;
 
   function init(data) {
     db = data;
-    events = buildEvents(db, ctx);
+    events = null;
     t0 = time(db.versions[0][1]);
     t1 = time(db.versions.at(-1)[2]) + DAY_MS;
   }
@@ -185,6 +186,7 @@ export function createDateView(ctx) {
   }
 
   function render(f) {
+    events ??= buildEvents(db, ctx);
     const wantedDay = dayQuery(f.rawQuery);
     const query = wantedDay ? "" : norm(f.rawQuery);
     const counts = new Map(KINDS.map(([k]) => [k, 0]));
@@ -199,7 +201,7 @@ export function createDateView(ctx) {
       const songMatch =
         f.exactNum != null
           ? s.num === f.exactNum || Boolean(s.nums?.includes(f.exactNum))
-          : s.search.includes(query);
+          : !query || s.search.includes(query);
       if (f.exactNum != null && !songMatch) continue;
       const parts = item.parts.filter((p) =>
         partMatches(p, { ...f, query, songMatch }),
@@ -285,16 +287,20 @@ export function createDateView(ctx) {
     list.innerHTML = html
       ? `${html}</section>`
       : '<p class="empty">没有符合条件的变动。请调整筛选或搜索词。</p>';
+    rows = [...list.querySelectorAll(".day-row")];
+    dayIndex = new Map(rows.map((row, i) => [row.dataset.day, i]));
   }
 
-  const rowOf = (day) => list.querySelector(`[data-day="${day}"]`);
+  const rowOf = (day) => rows[dayIndex.get(day)];
 
   function select(day, { scroll = "nearest", focus = false, feedMoved = false } = {}) {
-    const old = list.querySelector(".day-row[aria-current]");
+    const old = rowOf(current);
     old?.removeAttribute("aria-current");
     if (old) old.tabIndex = -1;
+    const previous = sectionOf(current);
+    previous?.classList.remove("current");
+    previous?.closest(".ver-span").classList.remove("current");
     current = day;
-    for (const el of feed.querySelectorAll(".current")) el.classList.remove("current");
     markRail();
     if (!day) {
       detail.hidden = true;
@@ -309,8 +315,9 @@ export function createDateView(ctx) {
       collapsed = false;
       place();
     } else {
-      sectionOf(day).classList.add("current");
-      sectionOf(day).closest(".ver-span").classList.add("current");
+      const section = sectionOf(day);
+      section.classList.add("current");
+      section.closest(".ver-span").classList.add("current");
       if (!feedMoved) jumpFeed(day);
     }
     if (scroll) reveal(row, scroll);
@@ -379,7 +386,7 @@ export function createDateView(ctx) {
     if (current) mark.style.top = `${pos(current).toFixed(3)}%`;
     rail.setAttribute(
       "aria-valuenow",
-      String(Math.max(0, ordered().findIndex((d) => d.day === current))),
+      String(dayIndex.get(current) ?? 0),
     );
     rail.setAttribute(
       "aria-valuetext",
@@ -426,7 +433,7 @@ export function createDateView(ctx) {
   });
 
   /* The feed: only days near the viewport get their contents. */
-  const sectionOf = (day) => feed.querySelector(`[data-day="${day}"]`);
+  const sectionOf = (day) => sections[dayIndex.get(day)];
 
   /** How many items fit side by side, for large and small entries. */
   function columns() {
@@ -497,7 +504,11 @@ export function createDateView(ctx) {
     // After a jump the target stays on top; otherwise whatever is on top does.
     const held = atJump();
     const anchor = held ? sectionOf(current) : sections[firstVisible(1)];
-    const before = anchor.getBoundingClientRect().top;
+    // Filling later days cannot move the anchor. Avoid a synchronous layout
+    // on the common path of scrolling forward through the feed.
+    const index = dayIndex.get(anchor.dataset.day);
+    const above = pending.some((el) => dayIndex.get(el.dataset.day) < index);
+    const before = above && !held ? anchor.getBoundingClientRect().top : 0;
     for (const el of pending) {
       delete el.dataset.pending;
       observer.unobserve(el);
@@ -506,7 +517,7 @@ export function createDateView(ctx) {
       body.style.minHeight = "";
     }
     if (held) align(anchor);
-    else feed.scrollTop += anchor.getBoundingClientRect().top - before;
+    else if (above) feed.scrollTop += anchor.getBoundingClientRect().top - before;
   }
 
   const atJump = () => jumpTop != null && Math.abs(feed.scrollTop - jumpTop) < 2;
@@ -532,20 +543,16 @@ export function createDateView(ctx) {
   function jumpFeed(day) {
     const el = sectionOf(day);
     jumpTop = null;
-    const at = sections.indexOf(el);
+    const at = dayIndex.get(day);
     fill(sections.slice(at, at + 8));
     align(el);
   }
 
   feed.addEventListener("scroll", () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (!sections.length || !feed.clientHeight) return;
-      if (atJump()) return;
-      jumpTop = null;
-      const { day } = sections[firstVisible(60)].dataset;
-      if (day !== current) select(day, { feedMoved: true });
-    });
+    if (!sections.length || !feed.clientHeight || atJump()) return;
+    jumpTop = null;
+    const { day } = sections[firstVisible(60)].dataset;
+    if (day !== current) select(day, { feedMoved: true });
   });
 
   /* One day */

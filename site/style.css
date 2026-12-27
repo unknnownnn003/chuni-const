@@ -918,6 +918,7 @@ button.on {
 
 #viewport {
   position: relative;
+  will-change: scroll-position;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -927,7 +928,7 @@ button.on {
   background: var(--cabinet-abyss);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   scrollbar-width: none;
-  touch-action: none;
+  touch-action: pan-x pan-y;
   cursor: grab;
   user-select: none;
   overscroll-behavior: contain;
@@ -1227,7 +1228,6 @@ button.on {
 }
 
 #head > div,
-.cell,
 .badge {
   display: flex;
   align-items: center;
@@ -1359,6 +1359,9 @@ button.on {
 }
 
 .block {
+  /* The virtual window supplies exact row bounds, independent of cell content. */
+  contain: strict;
+  width: 100%;
   position: absolute;
   left: 0;
   grid-auto-rows: var(--row);
@@ -1634,11 +1637,13 @@ span.song-link {
 }
 
 .cell {
+  text-align: center;
+  white-space: nowrap;
+  border-right: 1px solid var(--edge-grid);
   font-size: 13.5px;
   font-weight: 600;
-  line-height: 1;
+  line-height: calc(var(--row) - 1px);
   letter-spacing: 0.015em;
-  gap: 2px;
   position: relative;
   cursor: pointer;
 }
@@ -1728,6 +1733,8 @@ span.song-link {
 }
 
 .cell i {
+  margin-right: 2px;
+  vertical-align: 1px;
   font-size: 9px;
   font-style: normal;
 }
@@ -3023,6 +3030,8 @@ span.modal-link {
 
 .day-list,
 .day-feed {
+  /* The stage sizes both scrollports independently of the lazy-loaded entries. */
+  contain: strict;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -3152,6 +3161,7 @@ span.modal-link {
 
 .day-feed {
   --line-width: 84px;
+  will-change: scroll-position;
   --day-left: 14px;
   --day-right: 22px;
   overflow-anchor: none;
@@ -3214,6 +3224,11 @@ span.modal-link {
 
 .day:not(:last-child) {
   border-bottom: 1px solid var(--edge-strong);
+}
+
+/* Pending sections have no entries to pin a heading over yet. */
+.day[data-pending] .day-head {
+  position: static;
 }
 
 .day-head {
@@ -3348,6 +3363,7 @@ span.modal-link {
 }
 
 .entry {
+  contain: layout;
   display: flex;
   align-items: center;
   gap: 10px;
