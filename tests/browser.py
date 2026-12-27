@@ -265,11 +265,11 @@ def exercise(url):
             )
             errors = []
             history_requests = []
-            gz_requests = []
+            data_requests = []
             page.on("request", lambda request: history_requests.append(request.url)
                     if "/data/history" in request.url else None)
-            page.on("request", lambda request: gz_requests.append(request.url)
-                    if request.url.endswith(".gz") else None)
+            page.on("request", lambda request: data_requests.append(request.url)
+                    if "/data/" in request.url and "/jackets/" not in request.url else None)
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             start = perf_counter()
             page.goto(url)
@@ -444,7 +444,7 @@ def exercise(url):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not errors, errors
             assert not history_requests, history_requests
-            assert not gz_requests, gz_requests
+            assert data_requests == [page.locator("#catalog").evaluate("el => el.href")], data_requests
             assert page.locator("#coverage").inner_text() == "日服 · MATE PLUS"
             assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-10"
             page.locator("#filters").click()

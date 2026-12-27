@@ -153,8 +153,8 @@ function contentMaxScrollLeft() {
   return Math.max(0, contentW - table.clientWidth);
 }
 
-async function pack(name) {
-  const res = await fetch("data/" + name);
+async function pack(url) {
+  const res = await fetch(url);
   if (!res.ok) throw Error(`HTTP ${res.status}`);
   const bytes = await res.arrayBuffer(); // Supports both plain .json and .json.gz
   const stream =
@@ -2803,17 +2803,25 @@ function openSong(s, button, { fromMatrixKey = false } = {}) {
   });
 }
 
-async function init() {
+async function loadCatalog() {
+  const preload = $("catalog");
+  if (preload?.href) return pack(preload.href);
+  // Unbuilt site/ keeps the catalog and score links separate.
   const m = await (
     await fetch("data/manifest.json", { cache: "no-cache" })
   ).json();
   const [catalog, sdvxLinks] = await Promise.all([
-    pack(m.index),
+    pack("data/" + m.index),
     fetch("data/sdvx-links.json", { cache: "no-cache" })
       .then((response) => (response.ok ? response.json() : {}))
       .catch(() => ({})),
   ]);
-  db = catalog;
+  for (const song of catalog.songs) song.sdvx = sdvxLinks[song.id];
+  return catalog;
+}
+
+async function init() {
+  db = await loadCatalog();
   db.songMap = new Map();
 
   const latestIdx = db.versions.length - 1;
@@ -2832,7 +2840,6 @@ async function init() {
   for (const s of db.songs) {
     db.songMap.set(s.id, s);
     s.tutorial = tutorialIds.has(s.id);
-    s.sdvx = sdvxLinks[s.id];
     s.debutDate = s.r || "";
     s.debutVer = verIndexOfDate(s.debutDate);
     s.removedDate = s.x || "";

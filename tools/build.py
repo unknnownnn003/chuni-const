@@ -182,14 +182,21 @@ def build():
     manifest_path = out / "data" / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf8"))
     index_name = manifest["index"]
-    if index_name.endswith(".gz"):
-        plain_name = index_name[:-3]
-        (out / "data" / plain_name).write_bytes(
-            gzip.decompress((SITE / "data" / index_name).read_bytes())
-        )
-        (out / "data" / index_name).unlink(missing_ok=True)
-        manifest["index"] = plain_name
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", "utf8")
+    catalog = packed(index_name)
+    links = json.loads((DATA / "sdvx-links.json").read_text("utf8"))
+    for song in catalog["songs"]:
+        if song["id"] in links:
+            song["sdvx"] = links[song["id"]]
+    raw = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).encode()
+    plain_name = f"catalog-{hashlib.sha256(raw).hexdigest()[:12]}.json"
+    (out / "data" / plain_name).write_bytes(raw)
+    (out / "data" / (plain_name + ".gz")).write_bytes(gzip.compress(raw, mtime=0))
+    (out / "data" / index_name).unlink(missing_ok=True)
+    manifest["index"] = plain_name
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", "utf8")
+    html = html.replace(
+        'id="catalog"', f'id="catalog" href="data/{plain_name}"',
+    )
     (out / "index.html").write_text(html, "utf8")
     (out / ".nojekyll").touch()
 
