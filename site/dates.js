@@ -140,8 +140,7 @@ export function createDateView(ctx) {
     feed = $("dayFeed"),
     rail = $("dayRail"),
     tip = $("railTip"),
-    detail = $("dayDetail"),
-    narrow = matchMedia("(max-width: 760px)");
+    detail = $("dayDetail");
   let db,
     events = [],
     days = new Map(), // Shown days, oldest first: day -> { day, vi, items }
@@ -305,7 +304,7 @@ export function createDateView(ctx) {
     const row = rowOf(day);
     row.setAttribute("aria-current", "date");
     row.tabIndex = 0;
-    if (narrow.matches) {
+    if (cols.inline) {
       detail.innerHTML = bodyHtml(days.get(day));
       collapsed = false;
       place();
@@ -331,7 +330,7 @@ export function createDateView(ctx) {
     const box = list.getBoundingClientRect();
     const r = row.getBoundingClientRect();
     const head = row.parentElement.querySelector("h2").offsetHeight;
-    if (narrow.matches || how === "top") {
+    if (cols.inline || how === "top") {
       list.scrollTop += r.top - box.top - head;
     } else if (how === "center") {
       list.scrollTop += r.top - box.top - (box.height - r.height) / 2;
@@ -431,15 +430,22 @@ export function createDateView(ctx) {
 
   /** How many items fit side by side, for large and small entries. */
   function columns() {
-    const width = narrow.matches ? list.clientWidth - 20 : feed.clientWidth - 120;
+    const inline = !feed.clientWidth;
+    const style = getComputedStyle(feed);
+    const gutter = (name) => parseFloat(style.getPropertyValue(name));
+    const width = inline ? list.clientWidth - 20 :
+      feed.clientWidth - gutter("--line-width") - gutter("--day-left") - gutter("--day-right");
     const fit = (min) => Math.max(1, Math.floor((width + 14) / (min + 14)));
-    return { large: fit(270), small: fit(250), change: fit(340) };
+    return { inline, large: fit(270), small: fit(250), change: fit(340) };
   }
 
   function drawFeed() {
     observer?.disconnect();
+    detail.hidden = true;
+    detail.replaceChildren();
     jumpTop = null;
-    if (narrow.matches) {
+    if (cols.inline) {
+      sections = [];
       feed.innerHTML = "";
       return;
     }
@@ -534,7 +540,7 @@ export function createDateView(ctx) {
   feed.addEventListener("scroll", () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (!days.size || !feed.clientHeight) return;
+      if (!sections.length || !feed.clientHeight) return;
       if (atJump()) return;
       jumpTop = null;
       const { day } = sections[firstVisible(60)].dataset;
@@ -649,7 +655,7 @@ export function createDateView(ctx) {
   list.addEventListener("click", (e) => {
     const row = e.target.closest(".day-row");
     if (!row) return;
-    if (narrow.matches && row.dataset.day === current) {
+    if (cols.inline && row.dataset.day === current) {
       collapsed = !collapsed;
       place();
       return;

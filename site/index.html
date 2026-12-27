@@ -6,13 +6,6 @@
     <meta name="theme-color" content="#0c121c" />
     <title>CHUNITHM · 历代定数档案</title>
     <link id="catalog" as="fetch" crossorigin />
-    <script>
-      const catalogLink = document.getElementById("catalog");
-      if (catalogLink.hasAttribute("href")) {
-        if (typeof DecompressionStream === "function") catalogLink.href += ".gz";
-        catalogLink.rel = "preload";
-      }
-    </script>
     <link rel="icon" href="assets/mark.svg" />
     <link
       rel="preload"

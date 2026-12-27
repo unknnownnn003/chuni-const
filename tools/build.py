@@ -190,12 +190,11 @@ def build():
     raw = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).encode()
     plain_name = f"catalog-{hashlib.sha256(raw).hexdigest()[:12]}.json"
     (out / "data" / plain_name).write_bytes(raw)
-    (out / "data" / (plain_name + ".gz")).write_bytes(gzip.compress(raw, mtime=0))
     (out / "data" / index_name).unlink(missing_ok=True)
     manifest["index"] = plain_name
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", "utf8")
     html = html.replace(
-        'id="catalog"', f'id="catalog" href="data/{plain_name}"',
+        'id="catalog"', f'id="catalog" rel="preload" href="data/{plain_name}"',
     )
     (out / "index.html").write_text(html, "utf8")
     (out / ".nojekyll").touch()

@@ -256,6 +256,24 @@ def check_date_log(page):
     assert count.inner_text() == "2,342 首曲目 · 8,525 张谱面"
 
 
+def check_rotation(page):
+    page.locator('#viewSwitch [data-view="date"]').click()
+    page.wait_for_selector("#dayDetail .entry")
+    for width, height in [(844, 390), (667, 375), (568, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_selector("#dayFeed .current .entry")
+        assert page.locator("#dayDetail").is_hidden()
+        feed = page.locator("#dayFeed").bounding_box()
+        assert feed["height"] >= height * 0.70 and feed["width"] >= width * 0.55
+        assert page.locator("#dayFeed .current .entry").nth(1).bounding_box()["y"] < height - 40
+        assert page.evaluate("document.querySelector('header').scrollWidth <= innerWidth")
+    page.locator('.day-row[data-day="2026-11-26"]').click()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_selector("#dayDetail .entry")
+    assert page.locator(".day-row[aria-current]").get_attribute("data-day") == "2026-11-26"
+    assert "PEACE BREAKER" in page.locator("#dayDetail").inner_text()
+
+
 def exercise(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -290,6 +308,9 @@ def exercise(url):
             assert viewport.evaluate("v => getComputedStyle(v).scrollbarWidth") == "none"
             assert page.locator(".hero,#wall").count() == 0
             assert viewport.bounding_box()["height"] > height * 0.60
+            if width == 390:
+                third = page.locator(".vhead").nth(2).bounding_box()
+                assert third["x"] + third["width"] <= viewport.bounding_box()["x"] + viewport.bounding_box()["width"]
             assert page.evaluate("""() => {
                 const root = document.scrollingElement;
                 return root.scrollHeight === root.clientHeight &&
@@ -445,6 +466,7 @@ def exercise(url):
             assert not errors, errors
             assert not history_requests, history_requests
             assert data_requests == [page.locator("#catalog").evaluate("el => el.href")], data_requests
+            assert data_requests[0].endswith(".json"), data_requests
             assert page.locator("#coverage").inner_text() == "日服 · MATE PLUS"
             assert page.locator("#coverage").get_attribute("title") == "收录至 2026-12-10"
             page.locator("#filters").click()
@@ -694,6 +716,7 @@ def exercise(url):
             out.mkdir(exist_ok=True)
             page.screenshot(path=str(out / f"{width}.png"))
             page.set_viewport_size({"width": 844, "height": 390})
+            assert viewport.bounding_box()["y"] + page.locator("#head").bounding_box()["height"] <= 120
             assert page.evaluate("document.querySelector('header').scrollWidth <= innerWidth")
             repo_box = page.locator(".repo").bounding_box()
             assert repo_box is not None and repo_box["x"] + repo_box["width"] <= 844
@@ -713,6 +736,8 @@ def exercise(url):
             dates.on("pageerror", lambda error: errors.append(str(error)))
             dates.goto(url, wait_until="networkidle")
             check_date_log(dates)
+            if width == 390:
+                check_rotation(dates)
             dates.close()
             assert not errors, errors
         browser.close()

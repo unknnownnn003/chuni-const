@@ -1116,9 +1116,14 @@ function markEra(era) {
   }
 }
 
+let matrixWidth = 0, columnWidth = 0, atLastVersion = false;
+
 function updateScrubberAndEra() {
   if (!db || view !== "matrix") return;
   const maxScroll = contentMaxScrollLeft();
+  if (matrixWidth === table.clientWidth) {
+    atLastVersion = maxScroll > 0 && table.scrollLeft >= maxScroll - 2;
+  }
   const scrubber = $("scrubber");
   if (columns.length <= 1 || maxScroll <= 4) {
     scrubber.hidden = true;
@@ -3009,7 +3014,7 @@ async function init() {
   $("diff").innerHTML = Object.entries({ "": "全部难度", ...names })
     .map(
       ([d, n]) =>
-        `<button type="button" class="${d}" data-d="${d}" aria-pressed="${d === ""}">${d ? '<i class="dot" aria-hidden="true"></i>' : ""}${n}</button>`,
+        `<button type="button" class="${d}" data-d="${d}" aria-label="${n}" aria-pressed="${d === ""}">${d ? '<i class="dot" aria-hidden="true"></i>' : ""}<span>${n}</span></button>`,
     )
     .join("");
 
@@ -3027,9 +3032,20 @@ $("diff").onclick = (e) => {
   update();
 };
 
+// Keep the result count and reset action available without a third toolbar row.
+const shortScreen = matchMedia("(orientation: landscape) and (max-height: 500px) and (max-width: 1040px)");
+function placeResults() {
+  const meta = $("count").parentElement;
+  if (shortScreen.matches) $("eraJumps").before(meta);
+  else document.querySelector(".resultline").prepend(meta);
+}
+shortScreen.addEventListener("change", placeResults);
+placeResults();
+
 $("filters").onclick = () => {
   const show = $("extra").hidden;
   $("extra").hidden = !show;
+  $("tools").scrollTop = 0;
   $("filters").setAttribute("aria-expanded", String(show));
   syncFilterChrome();
 };
@@ -3484,6 +3500,15 @@ table.onscroll = () => {
 
 let lastStageH = 0;
 new ResizeObserver(() => {
+  if (!table.clientWidth) return;
+  const { col } = layoutDims();
+  if (matrixWidth && matrixWidth !== table.clientWidth) {
+    table.scrollLeft = atLastVersion
+      ? contentMaxScrollLeft()
+      : table.scrollLeft * col / columnWidth;
+  }
+  matrixWidth = table.clientWidth;
+  columnWidth = col;
   draw();
   const sh = $("matrixStage").clientHeight;
   if (Math.abs(sh - lastStageH) > 24) {
